@@ -664,6 +664,14 @@ body.view-landing .dock,body.view-landing .choices,body.view-landing .key-hint{d
   transition:border-color .2s,box-shadow .2s,translate .2s}
 @keyframes treeNode{from{opacity:0;transform:translateY(-12px) scale(.9)}to{opacity:1;transform:none}}
 .tree-node:hover{border-color:var(--red);translate:0 -2px;box-shadow:0 0 0 3px rgba(228,0,0,.12),0 16px 34px -16px rgba(228,0,0,.5)}
+.tree-node.old,.tree-path.old,.tree-lbl.old{animation:none;opacity:1;stroke-dashoffset:0}
+.tree-ov.grow.open{animation:treeFadeIn calc(.35s*var(--spd)) ease both}
+@keyframes treeFadeIn{from{opacity:0}}
+.tree-node.here{border-color:var(--red);box-shadow:0 0 0 3px rgba(228,0,0,.18),0 16px 34px -16px rgba(228,0,0,.5)}
+.tn-more{position:absolute;left:50%;bottom:-11px;margin-left:-11px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);border:1.5px dashed rgba(228,0,0,.55);color:var(--red)}
+.tree-dot{fill:var(--red)}
+.tree-halo{fill:rgba(228,0,0,.35);filter:url(#halo)}
 .tree-node.root{border-color:var(--red);background:linear-gradient(180deg,#FFF2F2,#fff 70%);animation-delay:0s;
   box-shadow:0 0 0 1px var(--red),0 18px 40px -18px rgba(228,0,0,.55)}
 .tree-node.off{border-style:dashed;cursor:not-allowed;filter:grayscale(.7)}
@@ -1275,7 +1283,7 @@ function normalize(d) {
       heading: String(b.heading ?? 'Untitled'), subtitle: String(b.subtitle ?? ''),
       icon: b.icon === '' || BLOCK_ICONS.includes(b.icon) ? b.icon : 'document', thumb: String(b.thumb || ''),
       accent: /^#[0-9a-f]{3,8}$/i.test(b.accent || '') ? b.accent : RED, panel: !!b.panel, parallel: !!b.parallel,
-      tree: !!b.tree, treeDepth: Math.min(5, Math.max(1, Math.round(+b.treeDepth) || 3)),
+      tree: !!b.tree, treeDepth: Math.min(8, Math.max(1, Math.round(+b.treeDepth) || 3)),
       content: Array.isArray(b.content) ? b.content.filter(i => i && ITEM_TYPES[i.type]).map(i => ({ ...newItem(i.type), ...i, id: String(i.id || uid('i')) })) : []
     });
   });
@@ -2007,6 +2015,7 @@ async function goTo(idx, { edge = null } = {}) {
     if (!vias.length) vias = doc.edges.filter(e => toIds.includes(e.from) && fromIds.includes(e.to)).map(e => ({ e, rev: true }));
   }
   ui.cur = idx; ui.arriving = new Set(vias.length ? toIds : []);
+  toIds.forEach(id => ui.visited.add(id));
   applyStates(); renderHeader(); renderPresentUi(); saveUi();
   const sp = speed();
   if (doc.settings.follow) camTo(focusTarget(targets, willPanel), 950 * sp);
@@ -2023,11 +2032,12 @@ async function goTo(idx, { edge = null } = {}) {
   });
   const openPanelNow = () => { if (token === ui.navToken && ui.mode === 'present' && !ui.overview) { openPanel(panelBlocks(), true); ui.panelOpen = true; renderPresentUi(); } };
   // a "tree" block expands into its branches when reached moving forward (or by a jump / branch choice)
-  const treeB = ui.mode === 'present' && (idx > fromIdx || edge) ? targets.find(t => t.tree) : null;
-  if (treeB) {
+  const hit = ui.mode === 'present' && (idx > fromIdx || edge || tree.jumped) ? treeFor(toIds) : null;
+  tree.jumped = false;
+  if (hit) {
     setTimeout(() => {
       if (token !== ui.navToken || ui.mode !== 'present' || ui.overview) return;
-      openTree(treeB.id, { from: blockEls.get(treeB.id), onClose: willPanel ? openPanelNow : null });
+      openTree(hit.root, { focus: hit.focus, from: blockEls.get(hit.focus), onClose: willPanel ? openPanelNow : null });
     }, 420 * sp);
   } else if (willPanel && ui.mode === 'present') setTimeout(openPanelNow, 120 * sp);
   renderPresentUi();
@@ -2127,10 +2137,13 @@ function choose(edgeId) {
    block.tree = true → on arrival the step expands into a root-style tree of the
    blocks its arrows lead to (block.treeDepth levels). Each branch jumps to that block.
    ═══════════════════════════════════════════════════════════════════════ */
-const tree = { open: false, root: null, onClose: null, kids: [] };
+const tree = { open: false, root: null, onClose: null, kids: [], shown: new Map() };
+/** Blocks reached in this run of the journey (a tree only grows below steps the audience has reached). */
+ui.visited = new Set();
+const resetReached = () => { ui.visited = new Set(); tree.shown = new Map(); };
 /** Breadth-first tree of outgoing arrows; each block appears once, at its shallowest level. */
 function treeOf(rootId, depth) {
-  const seen = new Set([rootId]), root = { id: rootId, d: 0, kids: [], label: '' };
+  const seen = new Set([rootId]), root = { id: rootId, d: 0, kids: [], label: '', parent: null };
   const rank = id => { const i = stageOf(id); return i < 0 ? 1e6 : i; };
   let level = [root];
   for (let d = 1; d <= depth && level.length; d++) {
@@ -2138,15 +2151,42 @@ function treeOf(rootId, depth) {
     level.forEach(n => {
       doc.edges.filter(e => e.from === n.id && !seen.has(e.to) && byId(e.to))
         .sort((a, b) => rank(a.to) - rank(b.to))
-        .forEach(e => { if (seen.has(e.to)) return; seen.add(e.to); const k = { id: e.to, d, kids: [], label: e.label || '' }; n.kids.push(k); nxt.push(k); });
+        .forEach(e => { if (seen.has(e.to)) return; seen.add(e.to); const k = { id: e.to, d, kids: [], label: e.label || '', parent: n }; n.kids.push(k); nxt.push(k); });
     });
     level = nxt;
   }
   return root;
 }
-function openTree(rootId, { from = null, onClose = null } = {}) {
+const treeDepthOf = b => clamp(+b.treeDepth || 3, 1, 8);
+const findNode = (n, id) => n.id === id ? n : n.kids.reduce((f, k) => f || findNode(k, id), null);
+/**
+ * Which tree to show on arriving at `ids`: a tree block itself, or a reached tree whose
+ * branch below one of these blocks has not been revealed yet.
+ */
+function treeFor(ids) {
+  for (const id of ids) { const b = byId(id); if (b && b.tree) return { root: id, focus: id }; }
+  for (const rb of doc.blocks) {
+    if (!rb.tree || !ui.visited.has(rb.id)) continue;
+    const full = treeOf(rb.id, treeDepthOf(rb)), shown = tree.shown.get(rb.id) || new Set();
+    for (const id of ids) {
+      const n = findNode(full, id);
+      if (n && n.d > 0 && n.kids.some(k => !shown.has(k.id))) return { root: rb.id, focus: id };
+    }
+  }
+  return null;
+}
+/**
+ * Open the tree of `rootId`. In Present, a block's branches show only once that block has been
+ * reached; `focus` is the block just reached (its new branches grow in with a pulse on each
+ * connector). `full` (Configure preview) shows every level at once.
+ */
+function openTree(rootId, { from = null, onClose = null, focus = rootId, full = false } = {}) {
   const rb = byId(rootId); if (!rb) return;
-  const root = treeOf(rootId, clamp(+rb.treeDepth || 3, 1, 5));
+  const root = treeOf(rootId, treeDepthOf(rb));
+  const reached = id => full || id === rootId || id === focus || ui.visited.has(id);
+  (function prune(n) { n.kids = reached(n.id) ? n.kids : []; n.kids.forEach(prune); })(root);
+  const shown = full ? new Set() : (tree.shown.get(rootId) || new Set());
+  const focusN = findNode(root, focus) || root;
   const COL = 236, ROW = 168, NH = 104, nodes = [], links = [];
   let slot = 0, maxD = 0;
   (function place(n) {
@@ -2156,36 +2196,68 @@ function openTree(rootId, { from = null, onClose = null } = {}) {
   })(root);
   const W = Math.max(1, slot) * COL, H = maxD * ROW + NH;
   const px = n => n.x * COL + COL / 2, py = n => n.d * ROW;
+  const isNew = n => !shown.has(n.id);
+  const rel = n => Math.max(0, n.d - focusN.d);                 // animation wave, counted from the reached block
+  const sp = speed(), pulses = [];
   const paths = links.map(([a, k]) => {
     const x1 = px(a), y1 = py(a) + NH, x2 = px(k), y2 = py(k), ym = (y1 + y2) / 2;
-    return `<path class="tree-path${k.d > 1 ? ' deep' : ''}" pathLength="1" style="--d:${k.d - 1}" d="M${x1} ${y1} C${x1} ${ym + 18} ${x2} ${ym - 18} ${x2} ${y2}"/>`;
+    const d = `M${x1} ${y1} C${x1} ${ym + 18} ${x2} ${ym - 18} ${x2} ${y2}`;
+    if (isNew(k)) pulses.push({ d, delay: ((rel(k) - 1) * 300 + 260) * sp });
+    return `<path class="tree-path${k.d > 1 ? ' deep' : ''}${isNew(k) ? '' : ' old'}" pathLength="1" style="--d:${rel(k) - 1}" d="${d}"/>`;
   }).join('');
   const labels = links.filter(([, k]) => k.label).map(([a, k]) =>
-    `<span class="tree-lbl" style="left:${(px(a) + px(k)) / 2}px;top:${(py(a) + NH + py(k)) / 2}px;--d:${k.d - 1}">${esc(k.label)}</span>`).join('');
-  tree.kids = root.kids.map(k => k.id);
+    `<span class="tree-lbl${isNew(k) ? '' : ' old'}" style="left:${(px(a) + px(k)) / 2}px;top:${(py(a) + NH + py(k)) / 2}px;--d:${rel(k) - 1}">${esc(k.label)}</span>`).join('');
+  tree.kids = focusN.kids.map(k => k.id);
   const cards = nodes.map(n => {
-    const b = byId(n.id), inSeq = stageOf(n.id) >= 0, kw = kwSplit(b).found, ki = n.d === 1 ? tree.kids.indexOf(n.id) : -1;
-    return `<button class="tree-node${n.d === 0 ? ' root' : ''}${inSeq ? '' : ' off'}" style="left:${px(n)}px;top:${py(n)}px;--d:${n.d}" data-tree-go="${esc(n.id)}"
-      title="${n.d === 0 ? 'Stay on this step' : inSeq ? 'Jump to this step' : 'Not in the presentation sequence'}">
-      <div class="tn-top"><span class="tn-num">${inSeq ? 'STEP ' + esc(stepLabel(b)) : 'NOT IN SEQUENCE'}</span>${n.d === 0 ? '<span class="tn-tag">You are here</span>' : ki >= 0 && ki < 9 && inSeq ? `<kbd class="tn-key">${ki + 1}</kbd>` : ''}</div>
+    const b = byId(n.id), inSeq = stageOf(n.id) >= 0, kw = kwSplit(b).found, ki = n.parent === focusN ? tree.kids.indexOf(n.id) : -1;
+    const here = n === focusN, hidden = !full && n.kids.length === 0 && !reached(n.id) && findNode(treeOf(rootId, treeDepthOf(rb)), n.id)?.kids.length;
+    return `<button class="tree-node${n.d === 0 ? ' root' : ''}${here && n.d ? ' here' : ''}${inSeq ? '' : ' off'}${isNew(n) ? '' : ' old'}" style="left:${px(n)}px;top:${py(n)}px;--d:${n === focusN ? 0 : rel(n)}" data-tree-go="${esc(n.id)}"
+      title="${here ? 'Stay on this step' : inSeq ? 'Jump to this step' : 'Not in the presentation sequence'}">
+      <div class="tn-top"><span class="tn-num">${inSeq ? 'STEP ' + esc(stepLabel(b)) : 'NOT IN SEQUENCE'}</span>${here ? '<span class="tn-tag">You are here</span>' : ki >= 0 && ki < 9 && inSeq ? `<kbd class="tn-key">${ki + 1}</kbd>` : ''}</div>
       <div class="tn-h">${esc(b.heading)}</div>
-      ${kw.length ? `<div class="tn-kw">${kwBadges(kw)}</div>` : ''}</button>`;
+      ${kw.length ? `<div class="tn-kw">${kwBadges(kw)}</div>` : ''}
+      ${hidden ? `<span class="tn-more" title="Its branches appear once this step is reached">${icon('plus', 11, 2.4)}</span>` : ''}</button>`;
   }).join('');
   const ov = $('#treeOv');
   ov.innerHTML = `<button class="btn ghost icon tree-close" data-act="tree-close" title="Continue here (Esc)">${icon('x')}</button>
-    <div class="tree-head"><div class="tree-eyebrow">Where it leads</div><div class="tree-title">${esc(rb.heading)}</div></div>
+    <div class="tree-head"><div class="tree-eyebrow">${focusN === root ? 'Where it leads' : 'Branching from ' + esc(byId(focus).heading)}</div><div class="tree-title">${esc(rb.heading)}</div></div>
     <div class="tree-wrap"><div class="tree-in" style="width:${W}px;height:${H}px">
-      <svg class="tree-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}</svg>${labels}${cards}
+      <svg class="tree-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}<g class="tree-dots"></g></svg>${labels}${cards}
       ${root.kids.length ? '' : '<div class="tree-empty">No arrows leave this step yet</div>'}</div></div>
     <div class="tree-foot"><span>Click a step to jump there</span>${tree.kids.length ? `<span><kbd>1</kbd>–<kbd>${Math.min(9, tree.kids.length)}</kbd> branch</span>` : ''}<span><kbd>Esc</kbd> stay here</span>${ui.mode === 'present' ? '<span><kbd>→</kbd> next step</span>' : ''}</div>`;
   // expand out of the block that was reached
   const sr = stage.getBoundingClientRect(), br = from ? from.getBoundingClientRect() : null;
   ov.style.setProperty('--ox', br ? `${br.left + br.width / 2 - sr.left}px` : '50%');
   ov.style.setProperty('--oy', br ? `${br.top + br.height / 2 - sr.top}px` : '50%');
+  const reopen = tree.open && tree.root === rootId;
+  ov.classList.toggle('grow', shown.size > 0 || reopen);          // already-seen tree: no zoom-in, only the new branches move
   ov.classList.remove('open'); void ov.offsetWidth; ov.classList.add('open');
   document.body.classList.add('tree-open');
   Object.assign(tree, { open: true, root: rootId, onClose });
+  if (!full) tree.shown.set(rootId, new Set(nodes.map(n => n.id)));
   fitTree();
+  treePulses(pulses);
+}
+/** A glowing dot travels down each new connector as its branch grows. */
+function treePulses(list) {
+  const g = $('#treeOv .tree-dots'); if (!g) return;
+  const NS = 'http://www.w3.org/2000/svg', sp = speed();
+  list.forEach(({ d, delay }) => {
+    const path = document.createElementNS(NS, 'path'); path.setAttribute('d', d);
+    const len = path.getTotalLength();
+    const halo = document.createElementNS(NS, 'circle'), core = document.createElementNS(NS, 'circle');
+    halo.setAttribute('r', 11); halo.setAttribute('class', 'tree-halo'); core.setAttribute('r', 4.5); core.setAttribute('class', 'tree-dot');
+    [halo, core].forEach(c => { c.style.opacity = 0; g.appendChild(c); });
+    const dur = 750 * sp; let t0 = 0;
+    const step = now => {
+      if (!g.isConnected) return;
+      if (!t0) t0 = now;
+      const t = clamp((now - t0) / dur, 0, 1), pt = path.getPointAtLength(len * ease(t));
+      [halo, core].forEach(c => { c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.style.opacity = t < 1 ? 1 : 0; });
+      if (t < 1) requestAnimationFrame(step);
+    };
+    setTimeout(() => requestAnimationFrame(step), Math.max(0, delay));
+  });
 }
 function fitTree() {
   if (!tree.open) return;
@@ -2208,7 +2280,7 @@ function treeJump(id) {
   const i = stageOf(id);
   if (i < 0) return toast('That block is not in the presentation sequence');
   closeTree(false);
-  if (ui.mode === 'present') goTo(i); else select('block', id);
+  if (ui.mode === 'present') { tree.jumped = true; goTo(i); } else select('block', id);
 }
 $('#treeOv').addEventListener('click', e => {
   if (e.target.closest('[data-act="tree-close"]')) return closeTree();
@@ -2581,7 +2653,10 @@ function beginJourney(stageIdx = 0) {
   const sp = speed();
   exitShowcase();
   ui.cur = clamp(stageIdx, 0, Math.max(0, stageCount() - 1)); ui.arriving = new Set();
+  resetReached(); activeIds().forEach(id => ui.visited.add(id));
   applyStates(); renderHeader(); renderPresentUi(); wake(); saveUi();
+  const first = treeFor(activeIds());
+  if (first) setTimeout(() => { if (!ui.showcase && ui.mode === 'present' && !tree.open) openTree(first.root, { focus: first.focus, from: blockEls.get(first.focus) }); }, 1500 * sp);
   const ps = panelBlocks();
   camTo(focusTarget(activeIds().map(byId).filter(Boolean), ps.length > 0), 1400 * sp);
   if (ps.length) setTimeout(() => { if (!ui.showcase && ui.view === 'journey' && ui.mode === 'present' && !ui.panelOpen) { openPanel(ps, true); ui.panelOpen = true; renderPresentUi(); } }, 900 * sp);
@@ -3038,9 +3113,9 @@ function blockInspector(b) {
   <div class="sec">
     <div class="sw-row" data-act="toggle-tree"><span class="grow">Expand as a tree when reached<small>On arrival this step opens into a root-style map of the steps it leads to; click any branch to jump there</small></span>${sw(!!b.tree, 'toggle-tree')}</div>
     ${b.tree ? `<div class="field" style="margin-top:8px"><span class="flabel">Tree depth <span style="color:var(--text-4)">· levels of connections shown</span></span>
-      <div class="row"><div class="seg sm">${[1, 2, 3, 4, 5].map(n => `<button class="${(b.treeDepth || 3) === n ? 'on' : ''}" data-act="tree-depth" data-v="${n}">${n}</button>`).join('')}</div><span class="sp" style="flex:1"></span>
+      <div class="row"><div class="seg sm">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="${(b.treeDepth || 3) === n ? 'on' : ''}" data-act="tree-depth" data-v="${n}">${n}</button>`).join('')}</div><span class="sp" style="flex:1"></span>
       <button class="btn xs" data-act="tree-preview">${icon('tree', 13)}Preview</button></div></div>
-    <p class="hint">Branches follow this step's outgoing arrows. Edit the arrows on the canvas to change the tree.</p>` : ''}
+    <p class="hint">Branches follow this step's outgoing arrows. In Present, a step's own branches stay hidden until that step is reached; Preview shows the whole tree.</p>` : ''}
   </div>
   <div class="sec">
     <div class="sw-row" data-act="toggle-panel"><span class="grow">Show detail panel<small>Slides in from the left when this step is active</small></span>${sw(b.panel, 'toggle-panel')}</div>
@@ -3314,8 +3389,8 @@ insp.addEventListener('click', async e => {
     case 'accent': b.accent = v; return changed('accent', { inspector: true });
     case 'toggle-panel': b.panel = !b.panel; changed('panel', { inspector: true }); return refreshPreview();
     case 'toggle-tree': b.tree = !b.tree; b.treeDepth = b.treeDepth || 3; return changed('tree', { inspector: true });
-    case 'tree-depth': b.treeDepth = clamp(+v || 3, 1, 5); return changed('tree', { inspector: true });
-    case 'tree-preview': return openTree(b.id, { from: blockEls.get(b.id) });
+    case 'tree-depth': b.treeDepth = clamp(+v || 3, 1, 8); return changed('tree', { inspector: true });
+    case 'tree-preview': return openTree(b.id, { from: blockEls.get(b.id), full: true });
     case 'toggle-preview': ui.preview = !ui.preview; saveUi(); renderInspector(); return refreshPreview();
     case 'ci-add': { const ni = newItem(v); b.content.push(ni); changed('ci-add', { inspector: true });
       requestAnimationFrame(() => { const n = $(`.ci[data-id="${ni.id}"]`); n?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); n?.querySelector('input,textarea')?.focus(); }); return; }
