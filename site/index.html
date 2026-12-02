@@ -98,7 +98,7 @@ body.mode-present .stage.idle{cursor:none}
 #labels,#blocks{position:absolute;left:0;top:0}
 
 /* ═══════════════════════════ CSS 4 · BLOCKS ═══════════════════════════ */
-.block{--accent:var(--red);position:absolute;width:272px;height:128px;border-radius:var(--radius);
+.block{--accent:var(--red);position:absolute;width:272px;height:136px;border-radius:var(--radius);
   padding:15px 18px 14px;display:flex;flex-direction:column;
   background:linear-gradient(180deg,#181818 0%,#121212 100%);border:1px solid #2A2A2A;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 14px 34px -16px rgba(0,0,0,.9);
@@ -114,6 +114,19 @@ body.mode-present .stage.idle{cursor:none}
 body.hide-numbers .b-num{display:none}
 .b-badges{margin-left:auto;display:flex;align-items:center;gap:6px}
 .b-panel{color:var(--text-4);display:flex}
+/* highlighted names (Cygnet, CMS, …) */
+.kw{--kc:#22D3EE;display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 8px;border-radius:7px;white-space:nowrap;
+  font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1;
+  color:color-mix(in srgb,var(--kc) 30%,#fff);background:color-mix(in srgb,var(--kc) 20%,#101010);
+  border:1px solid color-mix(in srgb,var(--kc) 65%,transparent);box-shadow:0 0 16px -4px color-mix(in srgb,var(--kc) 70%,transparent)}
+.kw::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--kc);box-shadow:0 0 8px var(--kc)}
+.b-s.has-kw{display:flex;align-items:center;gap:6px;margin-top:8px;overflow:hidden}
+.b-s .kw{flex:none;height:21px;font-size:10.5px;padding:0 8px 0 7px}
+.b-st{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kw.lg{height:30px;padding:0 13px 0 11px;font-size:12.5px;border-radius:9px;gap:8px}
+.kw.lg::before{width:7px;height:7px}
+.p-tags{gap:10px}
+.panel-eyebrow .kw{margin-left:12px;vertical-align:1px;font-size:10.5px;height:20px}
 .b-check{width:22px;height:22px;border-radius:50%;display:none;align-items:center;justify-content:center;
   color:var(--red-glow);background:var(--red-soft);border:1.5px solid var(--red)}
 .b-h{margin-top:11px;font-size:15px;line-height:19px;font-weight:650;letter-spacing:-.01em;color:var(--text);
@@ -249,7 +262,12 @@ body.mode-present .edge-label.is-dim{opacity:.5}
 .tag-ed{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .tag-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tag-row .inp{flex:1;min-width:110px;height:30px}
-.tag-sw{display:flex;gap:4px}
+.tag-sw{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.sw-pick{position:relative;width:16px;height:16px;border-radius:5px;cursor:pointer;flex:none;
+  background:conic-gradient(#E40000,#F5A524,#22C55E,#22D3EE,#3B82F6,#A855F7,#EC4899,#E40000);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);border:1.5px solid transparent}
+.sw-pick.on{border-color:#fff}
+.sw-pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+.kw-link{color:var(--text-3);display:flex}
 .sw.sm{width:16px;height:16px;border-radius:5px;border-width:1.5px}
 .p-div{border:0;height:1px;background:linear-gradient(90deg,var(--red),rgba(255,255,255,.08) 30%,transparent)}
 .panel-empty{color:var(--text-3);font-size:14px;border:1px dashed #333;border-radius:12px;padding:22px;text-align:center}
@@ -466,10 +484,10 @@ body.read-only #modeSeg, body.read-only .top-right > kbd, body.read-only .key-hi
 .lp-cap{margin-top:40px;font-size:clamp(16px,1.2vw,21px);color:var(--text-3)}
 .lp-quote{margin:20px auto 0;font-size:clamp(20px,1.7vw,30px);font-weight:650;color:#f2f2f2;letter-spacing:-.01em}
 .lp-ctas{margin-top:48px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.lp-cta{height:60px;padding:0 30px 0 34px;border-radius:999px;background:var(--red);color:#fff;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:12px;
+.lp-btn{height:60px;padding:0 30px 0 34px;border-radius:999px;background:var(--red);color:#fff;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:12px;
   box-shadow:0 14px 40px -10px rgba(228,0,0,.8),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .25s var(--ease),background .2s,box-shadow .25s}
-.lp-cta:hover{background:var(--red-glow);transform:translateY(-2px);box-shadow:0 18px 50px -10px rgba(255,59,59,.9)}
-.lp-cta svg{transition:transform .25s var(--ease)}.lp-cta:hover svg{transform:translateX(4px)}
+.lp-btn:hover{background:var(--red-glow);transform:translateY(-2px);box-shadow:0 18px 50px -10px rgba(255,59,59,.9)}
+.lp-btn svg{transition:transform .25s var(--ease)}.lp-btn:hover svg{transform:translateX(4px)}
 .lp-hint{font-size:12.5px;color:var(--text-4)}
 .lp-scroll{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:var(--text-4);animation:bob 2s ease-in-out infinite}
 @keyframes bob{50%{transform:translate(-50%,6px)}}
@@ -531,6 +549,86 @@ body.read-only #modeSeg, body.read-only .top-right > kbd, body.read-only .key-hi
 .lp-dots button.on{background:var(--red);height:22px;border-radius:5px;box-shadow:0 0 10px rgba(255,59,59,.6)}
 .lp-off{display:none}
 .landing.off .lp-off{display:block;position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;padding:8px 14px;border-radius:10px;font-size:12.5px;color:var(--text-2);background:#1a1212;border:1px solid rgba(228,0,0,.4)}
+/* timeline (ending page: next 90 days) */
+.tl{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:clamp(16px,2vw,32px);margin-top:64px;text-align:left}
+.tl.n1{--n:1}.tl.n2{--n:2}.tl.n3{--n:3}.tl.n4{--n:4}.tl.n5{--n:5}
+.tl-rail{position:absolute;left:0;right:0;top:22px;height:2px;background:#262626;border-radius:2px;overflow:hidden}
+.tl-rail i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--red),#FF3B3B 70%,rgba(255,59,59,.2));transition:transform calc(1.6s*var(--spd)) var(--ease) .2s}
+.tl-rail.in i,.landing.static .tl-rail i{transform:none}
+.tl-ph{position:relative;padding-top:64px}
+.tl-node{position:absolute;top:0;left:0;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0A0A0A;border:2px solid var(--red);
+  box-shadow:0 0 0 6px rgba(228,0,0,.10),0 0 28px -4px rgba(228,0,0,.7);font-weight:800;font-size:16px;color:#fff}
+.tl-card{padding:24px 24px 22px;border-radius:20px;background:linear-gradient(180deg,rgba(26,26,26,.92),rgba(16,16,16,.92));border:1px solid #262626;box-shadow:0 30px 60px -30px #000;height:100%}
+.tl-period{display:inline-flex;height:26px;align-items:center;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--red-glow);background:rgba(228,0,0,.12);border:1px solid rgba(228,0,0,.4)}
+.tl-title{margin-top:14px;font-size:clamp(19px,1.5vw,26px);font-weight:750;letter-spacing:-.015em;line-height:1.2}
+.tl-list{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.tl-list li{position:relative;padding-left:20px;font-size:clamp(14px,1vw,17px);line-height:1.5;color:var(--text-2)}
+.tl-list li::before{content:"";position:absolute;left:3px;top:.6em;width:7px;height:7px;border-radius:2px;background:var(--red)}
+@media (max-width:1100px){ .tl{grid-template-columns:1fr} .tl-rail{display:none} }
+/* flow overview (showcase) */
+.showcase-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:31;display:none;align-items:center;gap:18px;padding:10px 12px 10px 22px;border-radius:18px;white-space:nowrap}
+body.mode-present.showcase .showcase-bar{display:flex;animation:choicesIn calc(.6s*var(--spd)) var(--ease) calc(.6s*var(--spd)) both}
+.sc-meta{display:flex;flex-direction:column;gap:2px}
+.sc-eyebrow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red-glow)}
+.sc-count{font-size:14px;color:var(--text-2);font-weight:550}
+.lp-btn.sm{height:46px;padding:0 20px 0 24px;font-size:15.5px}
+body.showcase .dock,body.showcase .choices,body.showcase .key-hint{display:none!important}
+.sc-head{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:31;display:none;flex-direction:column;align-items:center;text-align:center;pointer-events:none;max-width:calc(100% - 80px)}
+body.mode-present.showcase .sc-head{display:flex;animation:schIn calc(.8s*var(--spd)) var(--ease) both}
+@keyframes schIn{from{opacity:0;transform:translate(-50%,-12px)}}
+.sch-eyebrow{font-size:12px;font-weight:650;letter-spacing:.38em;text-transform:uppercase;color:var(--text-3);margin-bottom:10px}
+.sch-title{font-size:clamp(26px,2.4vw,44px);font-weight:800;letter-spacing:-.025em;line-height:1.1;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.sc-legend{position:absolute;right:24px;bottom:26px;z-index:31;display:none;flex-direction:column;align-items:stretch;gap:6px;padding:10px;border-radius:14px}
+body.mode-present.showcase .sc-legend:not(.empty){display:flex;animation:choicesIn calc(.6s*var(--spd)) var(--ease) calc(.5s*var(--spd)) both}
+.lg-item{--lc:#22C55E;display:flex;align-items:center;gap:8px;min-width:132px;height:24px;padding:0 4px;
+  font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--text-2);white-space:nowrap}
+.lg-item i{width:16px;height:11px;border-radius:3px;border:1.5px solid var(--lc);flex:none;background:color-mix(in srgb,var(--lc) 22%,#111);box-shadow:0 0 10px color-mix(in srgb,var(--lc) 70%,transparent)}
+.lg-item b{margin-left:auto;min-width:20px;height:18px;padding:0 6px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;
+  color:color-mix(in srgb,var(--lc) 30%,#fff);background:color-mix(in srgb,var(--lc) 22%,transparent)}
+body.mode-present.showcase .block.block{opacity:1;transform:none;border-color:color-mix(in srgb,var(--accent) 75%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 14%,#161616) 0%,#121212 80%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent),0 0 44px -8px color-mix(in srgb,var(--accent) 55%,transparent),0 20px 40px -20px #000;
+  animation:scIn calc(.75s*var(--spd)) var(--ease) both;animation-delay:calc(var(--ord,0)*85ms*var(--spd) + 150ms)}
+body.mode-present.showcase .block .glyph{background:color-mix(in srgb,var(--accent) 24%,#1a1a1a);border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:#fff}
+body.mode-present.showcase .block .b-num{color:color-mix(in srgb,var(--accent) 55%,#fff)}
+body.mode-present.showcase .block .b-h{color:#fff}
+body.mode-present.showcase .block .b-check{display:none}
+@keyframes scIn{from{opacity:0;transform:translateY(14px) scale(.94)}}
+body.mode-present.showcase .edge.edge{opacity:1;animation:scFade calc(.7s*var(--spd)) ease both;animation-delay:calc(var(--ord,0)*85ms*var(--spd) + 380ms)}
+body.mode-present.showcase .edge.edge .edge-line{stroke:var(--ec,#E40000);stroke-width:2.5;stroke-dasharray:7 7;animation:flow calc(1.2s*var(--spd)) linear infinite;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ec,#E40000) 60%,transparent))}
+body.mode-present.showcase .edge.edge .edge-head{fill:var(--ec,#E40000)}
+body.mode-present.showcase .edge-label{color:#fff;border-color:color-mix(in srgb,var(--ec,#E40000) 70%,transparent);background:color-mix(in srgb,var(--ec,#E40000) 16%,#111);opacity:1;animation:scFade .6s ease both;animation-delay:calc(var(--ord,0)*85ms*var(--spd) + 450ms)}
+@keyframes scFade{from{opacity:0}}
+/* callout colour code */
+.callout.custom{border-color:color-mix(in srgb,var(--cc) 55%,transparent);border-style:solid;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 15%,transparent),color-mix(in srgb,var(--cc) 3%,transparent))}
+.callout.custom .co-ic{color:var(--cc)}
+.callout.custom .co-t{color:color-mix(in srgb,var(--cc) 30%,#fff)}
+.sw-def{height:24px;padding:0 9px;border-radius:7px;border:1px solid #333;font-size:11.5px;color:var(--text-3)}
+.sw-def.on{border-color:#fff;color:#fff}
+/* hidden sections (Configure preview only) */
+.landing.static .lp-sec.is-hidden{opacity:.32}
+.landing.static .lp-sec.is-hidden::before{content:"Hidden in Present";position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:3;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;color:#fff;background:#2a1414;border:1px solid rgba(228,0,0,.5)}
+.btn.on-hide{color:var(--red-glow)}
+/* roadmap (future vision + autonomous execution flow) */
+.lp-in.rm{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,96px);align-items:center;text-align:left;max-width:1400px}
+.rm-left .lp-h1.sm{line-height:1.05}
+.rm-text{margin-top:28px;font-size:clamp(18px,1.45vw,26px);line-height:1.55;color:var(--text-2)}
+.rm-right{padding:clamp(24px,2.4vw,40px);border-radius:26px;background:linear-gradient(180deg,rgba(28,28,28,.92),rgba(16,16,16,.92));border:1px solid #262626;box-shadow:0 40px 80px -40px #000}
+.rm-ft{text-align:center;font-size:clamp(20px,1.6vw,28px);font-weight:750;letter-spacing:-.015em;margin-bottom:26px}
+.rm-steps{list-style:none;position:relative;display:flex;flex-direction:column;gap:14px}
+.rm-rail{position:absolute;left:21px;top:22px;bottom:22px;width:2px;background:#2a2a2a;border-radius:2px;overflow:hidden}
+.rm-rail b{position:absolute;inset:0;transform-origin:50% 0;transform:scaleY(0);background:linear-gradient(180deg,var(--red),#FF3B3B);transition:transform calc(1.6s*var(--spd)) var(--ease) .3s}
+.rm-right.in .rm-rail b,.landing.static .rm-rail b{transform:none}
+.rm-rail::after{content:"";position:absolute;left:-4px;width:10px;height:10px;border-radius:50%;background:#FF3B3B;box-shadow:0 0 12px 3px rgba(255,59,59,.7);animation:rmDot 3.2s var(--ease-io) infinite;animation-delay:2s;opacity:0}
+@keyframes rmDot{0%{top:0;opacity:0}10%,90%{opacity:1}100%{top:calc(100% - 10px);opacity:0}}
+.rm-step{position:relative;display:flex;align-items:stretch;gap:16px;opacity:0;transform:translateX(16px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--k)*140ms*var(--spd) + .35s)}
+.rm-right.in .rm-step,.landing.static .rm-step{opacity:1;transform:none}
+.rm-num{flex:none;width:44px;height:44px;margin-top:6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff;background:#0A0A0A;border:2px solid var(--red);box-shadow:0 0 0 5px rgba(228,0,0,.10),0 0 22px -4px rgba(228,0,0,.7);position:relative;z-index:1}
+.rm-card{flex:1;padding:14px 18px;border-radius:14px;background:#141414;border:1px solid #2a2a2a;transition:border-color .25s}
+.rm-step:hover .rm-card{border-color:rgba(228,0,0,.5)}
+.rm-d{font-size:clamp(15px,1.1vw,19px);line-height:1.4;color:#ededed}
+.rm-l{margin-top:6px;font-size:clamp(13.5px,1vw,17px);font-weight:700;color:var(--red-glow)}
+@media (max-width:1200px){ .lp-in.rm{grid-template-columns:1fr} }
 body.view-landing .dock,body.view-landing .choices,body.view-landing .key-hint{display:none!important}
 .add-grid.three{grid-template-columns:repeat(3,1fr)}
 .ch-ed{border:1px solid #232323;border-radius:10px;padding:10px;margin-bottom:10px;background:#0e0e0e}
@@ -613,6 +711,13 @@ body.view-landing .dock,body.view-landing .choices,body.view-landing .key-hint{d
       <span><kbd>→</kbd><kbd>Space</kbd> next</span><span><kbd>←</kbd> back</span><span><kbd>O</kbd> overview</span><span><kbd>F</kbd> fullscreen</span><span><kbd>E</kbd> configure</span>
     </div>
     <div class="choices glass present-only no-canvas" id="choices" style="display:none"></div>
+    <div class="sc-head present-only no-canvas" id="scHead" aria-live="polite"></div>
+    <div class="sc-legend glass present-only no-canvas" id="scLegend" aria-label="Legend"></div>
+    <div class="showcase-bar glass present-only no-canvas" id="showcaseBar">
+      <div class="sc-meta"><span class="sc-eyebrow">Flow overview</span><span class="sc-count" id="scCount"></span></div>
+      <button class="lp-btn sm" data-act="begin">Present journey<span data-ic="arrowR" data-s="17"></span></button>
+      <span class="lp-hint"><kbd>→</kbd> or <kbd>Enter</kbd> · <kbd>←</kbd> back</span>
+    </div>
     <div class="dock glass present-only no-canvas" id="dock">
       <button class="dock-btn" data-act="prev" title="Previous (←)"><span data-ic="chevL"></span><span class="lbl">Previous</span></button>
       <div class="dock-steps" id="dockSteps"></div>
@@ -650,7 +755,7 @@ body.view-landing .dock,body.view-landing .choices,body.view-landing .key-hint{d
       <div class="seg full" id="inspTabs">
         <button data-tab="block" class="on"><span data-ic="square" data-s="13"></span>Block</button>
         <button data-tab="flow"><span data-ic="list" data-s="13"></span>Flow</button>
-        <button data-tab="landing"><span data-ic="home" data-s="13"></span>Landing</button>
+        <button data-tab="landing"><span data-ic="home" data-s="13"></span>Pages</button>
         <button data-tab="settings"><span data-ic="settings" data-s="13"></span>Settings</button>
       </div>
     </div>
@@ -664,6 +769,10 @@ body.view-landing .dock,body.view-landing .choices,body.view-landing .key-hint{d
 <div class="toasts" id="toasts"></div>
 <input type="file" id="fileInput" hidden>
 
+<!-- Baked-in flow snapshot: filled by scripts/embed_snapshot.py for the published build so that
+     viewers who cannot read the shared store (e.g. signed out) still see the real flow. -->
+<script type="application/json" id="flowSnapshot"></script>
+<meta name="build" id="buildStamp" content="">
 <script>
 'use strict';
 /* ═══════════════════════════════════════════════════════════════════════
@@ -737,6 +846,8 @@ const ICONS = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   hbullets: '<circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="20" cy="12" r="1.6"/><path d="M3 7.5h18M3 16.5h18" opacity=".35"/>',
   chart: '<path d="M3.5 20.5h17"/><path d="m4 16 4.5-5 4 3 7-8"/><circle cx="19.5" cy="6" r="1.2"/>',
+  eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.6c.5-.1.9-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.2 3.9M6.4 6.9C3.9 8.6 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.5 0 2.9-.4 4.2-1"/><path d="M9.9 9.9a2.8 2.8 0 0 0 4.2 4.2"/>',
+  route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H17a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8.5"/>',
   tag: '<path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a2 2 0 0 1 1.4.6l6.4 6.4a2 2 0 0 1 0 2.8l-6.9 6.9a2 2 0 0 1-2.8 0l-6.4-6.4a2 2 0 0 1-.6-1.4Z"/><circle cx="8.5" cy="8.5" r="1.4"/>',
   parallel: '<path d="M4 12h3.5M16.5 12H20M7.5 12c2.5 0 2.5-5.5 5-5.5h4M7.5 12c2.5 0 2.5 5.5 5 5.5h4"/>',
   logo: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m3.5 16 4.6-4.6a1.6 1.6 0 0 1 2.3 0l6.1 6.1M14 13l1.6-1.6a1.6 1.6 0 0 1 2.3 0l2.6 2.6"/>'
@@ -778,11 +889,40 @@ const safeSrc = s => /^(data:image\/|https?:\/\/|blob:|\.{0,2}\/|[\w-]+\.(png|jp
    doc  = everything that is saved / exported / undone
    ui   = transient view state (mode, current step, selection, camera…)
    ═══════════════════════════════════════════════════════════════════════ */
-const BW = 272, BH = 128, GRID = 20, RED = '#E40000';
+const BW = 272, BH = 136, GRID = 20, RED = '#E40000';
 const SPEEDS = { slow: 1.6, normal: 1, fast: .6 };
 const ACCENTS = ['#E40000', '#FF3B3B', '#FFFFFF', '#F5A524', '#22C55E', '#3B82F6', '#A855F7'];
 /** Colours offered for panel tags (Airtel red first). */
-const TAG_COLORS = ['#E40000', '#F5A524', '#22C55E', '#3B82F6', '#A855F7', '#14B8A6', '#EC4899', '#9CA3AF'];
+const TAG_COLORS = ['#E40000', '#F5A524', '#22C55E', '#22D3EE', '#3B82F6', '#A855F7', '#14B8A6', '#EC4899', '#9CA3AF'];
+/** Highlighted names: systems / teams that appear as bold colour badges on the block cards. */
+const DEFAULT_KEYWORDS = () => [{ id: uid('k'), text: 'Cygnet', color: '#22D3EE' }, { id: uid('k'), text: 'CMS', color: '#F5A524' },
+  { id: uid('k'), text: 'InfraSol', color: '#A855F7' }, { id: uid('k'), text: 'MOP AI', color: '#EC4899' }];
+/** A panel tag that is exactly a highlighted name uses that name's colour (one colour per system everywhere). */
+/** Colour control: 9 swatches + a custom colour picker. `attrs` identifies what is being coloured. */
+function colorCtl(cur, act, pickAttr, attrs = '') {
+  cur = safeColor(cur).toUpperCase();
+  return `<div class="tag-sw">${TAG_COLORS.map(c => `<button class="sw sm${cur === c ? ' on' : ''}" style="background:${c}" data-act="${act}" data-v="${c}" ${attrs} title="${c}"></button>`).join('')}
+    <label class="sw-pick${TAG_COLORS.includes(cur) ? '' : ' on'}" title="Custom colour"><input type="color" value="${cur.toLowerCase()}" ${pickAttr} ${attrs}></label></div>`;
+}
+const kwById = id => (doc.settings.keywords || []).find(k => k.id === id);
+const kwForText = t => (doc.settings.keywords || []).find(x => String(x.text || '').trim().toLowerCase() === String(t || '').trim().toLowerCase());
+function tagColor(t) {
+  const k = (doc.settings.keywords || []).find(x => String(x.text || '').trim().toLowerCase() === String(t.text || '').trim().toLowerCase());
+  return safeColor(k ? k.color : t.color);
+}
+const escRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Find highlighted names in a block's subtitle: returns the badges and the subtitle without them. */
+function kwSplit(b) {
+  const kws = (doc.settings.keywords || []).filter(k => String(k.text || '').trim());
+  let sub = String(b.subtitle || ''); const found = [];
+  kws.forEach(k => {
+    const re = new RegExp('(^|[^A-Za-z0-9])(' + escRe(k.text.trim()) + ')(?=$|[^A-Za-z0-9])', 'i');
+    if (re.test(sub)) { found.push(k); sub = sub.replace(re, '$1'); }
+  });
+  if (found.length) sub = sub.replace(/\s*([+&,/|·•])\s*([+&,/|·•]\s*)+/g, ' $1 ').replace(/^[\s+&,/|·•-]+|[\s+&,/|·•-]+$/g, '').trim();
+  return { found, sub };
+}
+const kwBadges = list => list.map(k => `<span class="kw" style="--kc:${safeColor(k.color)}">${esc(k.text.trim())}</span>`).join('');
 const safeColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#9CA3AF';
 const ITEM_TYPES = {
   heading:   { label: 'Heading',  icon: 'heading' },
@@ -890,9 +1030,12 @@ function makeSample() {
   ];
   return {
     version: 1,
-    settings: { title: 'Network Upgrade – NI', logo: '', speed: 'normal', follow: true, showNumbers: true, showProgress: true, snap: true },
+    settings: { title: 'Network Upgrade – NI', logo: '', speed: 'normal', follow: true, showNumbers: true, showProgress: true, snap: true, keywords: DEFAULT_KEYWORDS(),
+      overviewEyebrow: 'End-to-end process', overviewTitle: 'Node Insertion (NI) – Journey',
+      legend: [{ id: uid('lg'), text: 'Automated', color: '#22C55E' }, { id: uid('lg'), text: 'Manual', color: '#E40000' }] },
     blocks, edges, order: blocks.map(b => b.id),
-    landing: defaultLanding()
+    landing: defaultLanding(),
+    ending: defaultEnding()
   };
 }
 
@@ -921,6 +1064,7 @@ function normalize(d) {
   const ord = Array.isArray(d.order) ? d.order : out.blocks.map(b => b.id);
   out.order = [...new Set(ord.filter(id => ids.has(id)))];
   out.landing = normalizeLanding(d.landing);
+  out.ending = normalizePage(d.ending, defaultEnding);
   return out;
 }
 
@@ -929,7 +1073,9 @@ const ui = {
   mode: 'present', cur: 0, sel: null,            // sel = {type:'block'|'edge', id}
   tab: 'block', connect: false, connectFrom: null,
   panelOpen: false, panelTab: 0, preview: true, overview: false,
-  view: 'landing',                                // present mode: 'landing' page or the 'journey' canvas
+  showcase: false,                                // present mode: the zoomed-out, colour-lit flow overview after Start Journey
+  view: 'landing',                                // present mode: 'landing' page, the 'journey' canvas or the 'ending' page
+  pageEdit: 'landing',                            // Configure → Pages: which page is being edited
   arriving: new Set(), navToken: 0
 };
 const byId = id => doc.blocks.find(b => b.id === id);
@@ -968,8 +1114,35 @@ function stepLabel(b) {
    ═══════════════════════════════════════════════════════════════════════ */
 const STORE_KEY = 'airtel-network-upgrade-ni:flow:v1';
 const UI_KEY = 'airtel-network-upgrade-ni:ui:v1';
+/** Build stamp of the published page ('' for the repository / local copy). */
+function buildStamp() { const m = document.getElementById('buildStamp'); return (m && m.content) || ''; }
+/** The flow snapshot baked into the published page (null when the slot is empty). */
+function embeddedSnapshot() {
+  try {
+    const el = document.getElementById('flowSnapshot'), t = el && el.textContent.trim();
+    if (!t) return null;
+    const snap = JSON.parse(t);
+    return snap && snap.flow && snap.snapshotId ? snap : null;
+  } catch (e) { return null; }
+}
+/**
+ * First paint: this browser's copy if it is based on the snapshot shipped with this page,
+ * otherwise the baked-in snapshot, otherwise the sample. The shared store (when this viewer
+ * can read it) then replaces it with the live copy.
+ */
 function loadDoc() {
-  try { const raw = localStorage.getItem(STORE_KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) { console.warn('Could not load saved flow', e); }
+  const snap = embeddedSnapshot();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const based = localStorage.getItem('airtel-network-upgrade-ni:snapshot:v1') || '';
+      if (!snap || based === snap.snapshotId) return normalize(JSON.parse(raw));
+    }
+  } catch (e) { console.warn('Could not load saved flow', e); }
+  if (snap) {
+    try { localStorage.setItem('airtel-network-upgrade-ni:snapshot:v1', snap.snapshotId); } catch (e) { /* ignore */ }
+    try { return normalize(snap.flow); } catch (e) { /* fall through */ }
+  }
   return makeSample();
 }
 function setSaveState(cls, text) { const el = $('#saveState'); el.className = 'save-state edit-only ' + cls; el.lastElementChild.textContent = text; }
@@ -1295,6 +1468,7 @@ const blockEls = new Map();
 
 function blockInner(b) {
   const glyph = b.thumb ? `<img src="${esc(b.thumb)}" alt="">` : (b.icon ? icon(b.icon, 17) : '');
+  const kw = kwSplit(b);
   return `<span class="anc t"></span><span class="anc r"></span><span class="anc b"></span><span class="anc l"></span>
     <div class="b-top">
       <div class="glyph">${glyph}</div>
@@ -1306,14 +1480,14 @@ function blockInner(b) {
       </div>
     </div>
     <div class="b-h">${esc(b.heading)}</div>
-    <div class="b-s">${esc(b.subtitle)}</div>`;
+    <div class="b-s${kw.found.length ? ' has-kw' : ''}">${kwBadges(kw.found)}${kw.sub ? `<span class="b-st">${esc(kw.sub)}</span>` : ''}</div>`;
 }
 function renderBlocks() {
   const host = $('#blocks'), seen = new Set();
   doc.blocks.forEach(b => {
     let el = blockEls.get(b.id);
     if (!el) { el = document.createElement('div'); el.className = 'block'; el.dataset.id = b.id; host.appendChild(el); blockEls.set(b.id, el); }
-    const sig = [b.heading, b.subtitle, b.icon, b.thumb.length, b.thumb.slice(-32), hasPanel(b), stepLabel(b), isParallel(b.id)].join('|');
+    const sig = [b.heading, b.subtitle, JSON.stringify(doc.settings.keywords || []), b.icon, b.thumb.length, b.thumb.slice(-32), hasPanel(b), stepLabel(b), isParallel(b.id)].join('|');
     if (el._sig !== sig) { el.innerHTML = blockInner(b); el._sig = sig; }
     el.style.left = b.x + 'px'; el.style.top = b.y + 'px';
     el.style.setProperty('--accent', b.accent || RED);
@@ -1327,8 +1501,9 @@ function renderEdges() {
   let paths = '', labels = '';
   doc.edges.forEach(e => {
     const g = edgeGeom(e); if (!g) return;
-    paths += `<g class="edge" data-edge="${e.id}"><path class="edge-hit" d="${g.d}"/><path class="edge-line" d="${g.d}"/><path class="edge-head" d="${g.head}"/></g>`;
-    if (e.label) labels += `<div class="edge-label" data-edge="${e.id}" style="left:${g.mid.x}px;top:${g.mid.y}px">${esc(e.label)}</div>`;
+    const src = byId(e.from), ec = (src && src.accent) || RED, eo = Math.max(0, stageOf(e.from));
+    paths += `<g class="edge" data-edge="${e.id}" style="--ec:${ec};--ord:${eo}"><path class="edge-hit" d="${g.d}"/><path class="edge-line" d="${g.d}"/><path class="edge-head" d="${g.head}"/></g>`;
+    if (e.label) labels += `<div class="edge-label" data-edge="${e.id}" style="left:${g.mid.x}px;top:${g.mid.y}px;--ec:${ec};--ord:${eo}">${esc(e.label)}</div>`;
   });
   $('#edgeLayer').innerHTML = paths;
   $('#labels').innerHTML = labels;
@@ -1386,17 +1561,39 @@ function renderLogo() {
   slot.innerHTML = logo ? `<img src="${esc(logo)}" alt="Logo">` : `${icon('logo', 13)}LOGO`;
   slot.title = ui.mode === 'edit' ? (logo ? 'Click to replace logo' : 'Click to upload logo (PNG / SVG)') : '';
 }
+/** Flow overview title + colour legend (legend colours match block accents; counts are live). */
+function renderOverviewHead() {
+  const st = doc.settings, el = $('#scHead'); if (!el) return;
+  const inOrder = doc.order.map(byId).filter(Boolean);
+  const legend = (st.legend || []).filter(l => String(l.text || '').trim());
+  const count = c => inOrder.filter(b => String(b.accent || RED).toUpperCase() === safeColor(c).toUpperCase()).length;
+  el.innerHTML = `${st.overviewEyebrow ? `<div class="sch-eyebrow">${esc(st.overviewEyebrow)}</div>` : ''}
+    ${st.overviewTitle ? `<h2 class="sch-title">${esc(st.overviewTitle)}</h2>` : ''}`;
+  // legend: compact card in the bottom-right corner
+  const lg = $('#scLegend');
+  lg.innerHTML = legend.map(l => { const n = count(l.color);
+    return `<span class="lg-item" style="--lc:${safeColor(l.color)}"><i></i>${esc(l.text.trim())}${n ? `<b>${n}</b>` : ''}</span>`; }).join('');
+  lg.classList.toggle('empty', !legend.length);
+}
 function renderHeader() {
+  renderOverviewHead();
   const s = doc.settings, n = stageCount(), cur = activeIds().map(byId).filter(Boolean);
   $('#titleText').textContent = s.title || 'Untitled';
+  $('#titleText').title = buildStamp() ? 'Build ' + buildStamp() : '';
   document.title = s.title || 'Process';
   $('#subText').textContent = ui.mode === 'edit' ? 'Configure · changes save automatically' : 'Process walkthrough';
   const curName = cur.length > 1 ? cur.map(b => b.heading).join('  ∥  ') : cur[0] ? cur[0].heading : '';
-  if (onLanding()) {
+  if (ui.mode === 'present' && ui.showcase) {
+    $('#counter').innerHTML = `Flow overview<span class="cur-name">${n} steps · press <kbd>→</kbd> to present</span>`;
+    $('#progressFill').style.width = '0%';
+  } else if (onLanding()) {
     $('#counter').innerHTML = `Journey overview<span class="cur-name">${n} steps · press <kbd>Enter</kbd> to start</span>`;
     $('#progressFill').style.width = '0%';
+  } else if (onEnding()) {
+    $('#counter').innerHTML = `Journey complete<span class="cur-name">What's next</span>`;
+    $('#progressFill').style.width = '100%';
   } else $('#counter').innerHTML = n ? `Step <b>${ui.cur + 1}</b> / ${n}${curName && ui.mode === 'present' ? `<span class="cur-name" title="${esc(curName)}">${cur.length > 1 ? '<span class="par-tag" style="margin-right:8px">PARALLEL</span>' : ''}${esc(curName)}</span>` : ''}` : 'No steps in sequence';
-  if (!onLanding()) $('#progressFill').style.width = n ? ((ui.cur + 1) / n * 100) + '%' : '0%';
+  if (!onOverlay() && !(ui.mode === 'present' && ui.showcase)) $('#progressFill').style.width = n ? ((ui.cur + 1) / n * 100) + '%' : '0%';
   document.body.classList.toggle('no-progress', !s.showProgress);
   document.body.classList.toggle('hide-numbers', !s.showNumbers);
   document.documentElement.style.setProperty('--spd', SPEEDS[s.speed] || 1);
@@ -1420,11 +1617,12 @@ function itemHtml(it) {
       return `<figure class="p-fig">${src ? `<img src="${esc(src)}" alt="${esc(it.caption)}" data-zoom>` : `<div class="ph">${icon('image')}No image yet</div>`}${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ''}</figure>`; }
     case 'kpi': return `<div class="kpi"><div class="kpi-v">${esc(it.value)}</div><div class="kpi-l">${esc(it.label)}</div></div>`;
     case 'callout': { const v = ['info', 'risk', 'note'].includes(it.variant) ? it.variant : 'info';
-      return `<div class="callout ${v}"><div class="co-ic">${icon(v === 'risk' ? 'warning' : v === 'note' ? 'note' : 'info', 18)}</div><div>${it.title ? `<div class="co-t">${esc(it.title)}</div>` : ''}<div class="co-x">${md(it.text)}</div></div></div>`; }
+      const cc = /^#[0-9a-f]{6}$/i.test(it.color || '') ? it.color : '';
+      return `<div class="callout ${v}${cc ? ' custom' : ''}"${cc ? ` style="--cc:${cc}"` : ''}><div class="co-ic">${icon(v === 'risk' ? 'warning' : v === 'note' ? 'note' : 'info', 18)}</div><div>${it.title ? `<div class="co-t">${esc(it.title)}</div>` : ''}<div class="co-x">${md(it.text)}</div></div></div>`; }
     case 'divider': return `<hr class="p-div">`;
     case 'hbullets': return `<div class="p-hb">${hbHtml(it.items, it.scroll)}</div>`;
     case 'tags': return `<div class="p-tags">${(Array.isArray(it.tags) ? it.tags : []).filter(t => String(t.text || '').trim())
-      .map(t => `<span class="p-tag" style="--tc:${safeColor(t.color)}"><i></i>${esc(t.text)}</span>`).join('')}</div>`;
+      .map(t => `<span class="kw lg" style="--kc:${tagColor(t)}">${esc(t.text)}</span>`).join('')}</div>`;
   }
   return '';
 }
@@ -1511,7 +1709,8 @@ function focusTarget(bs, withPanel) {
 }
 function fitTarget() {
   const W = stage.clientWidth, H = stage.clientHeight, r = blocksBounds();
-  const padX = 90, padTop = 90, padBottom = ui.mode === 'present' ? 130 : 70;
+  const ov = ui.mode === 'present' && ui.showcase;
+  const padX = 90, padTop = ov ? 150 : 90, padBottom = ui.mode === 'present' ? 130 : 70;
   const z = clamp(Math.min((W - padX * 2) / r.w, (H - padTop - padBottom) / r.h), .15, 1.15);
   return { tx: W / 2 - (r.x + r.w / 2) * z, ty: padTop + (H - padTop - padBottom) / 2 - (r.y + r.h / 2) * z, z };
 }
@@ -1603,7 +1802,7 @@ async function goTo(idx, { edge = null } = {}) {
   }
   renderPresentUi();
 }
-const next = () => goTo(ui.cur + 1);
+const next = () => (ui.cur >= stageCount() - 1 && doc.ending.enabled) ? showEnding() : goTo(ui.cur + 1);
 const prev = () => (ui.cur <= 0 && doc.landing.enabled) ? showLanding(true) : goTo(ui.cur - 1);
 
 /** Re-centre on the active stage without changing step (mode switch, resize, overview exit). */
@@ -1632,6 +1831,24 @@ function togglePanel(force) {
   if (doc.settings.follow && bs.length) camTo(focusTarget(bs, ui.panelOpen), 750 * speed());
   renderPresentUi();
 }
+/** Go fullscreen as part of the same click / key press (browsers only allow it from a user gesture). */
+let fsWarned = false;
+function enterFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || !el.requestFullscreen) return;
+  el.requestFullscreen().catch(() => {
+    if (!fsWarned) { fsWarned = true; toast('Fullscreen is blocked in this view: press F11 (or open the page in its own tab)', true); }
+  });
+}
+/** One action for "present": Present mode + fullscreen; from Configure → Landing it opens on the landing page. */
+function presentNow() {
+  if (ui.mode === 'edit' && ui.tab === 'landing') {
+    if (ui.pageEdit === 'ending' && doc.ending.enabled) ui.view = 'ending';
+    else if (doc.landing.enabled) ui.view = 'landing';
+  }
+  enterFullscreen();
+  setMode('present');
+}
 function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => toast('Fullscreen was blocked by the browser', true));
   else document.exitFullscreen?.();
@@ -1641,7 +1858,7 @@ function renderPresentUi() {
   const st = stages(), n = st.length, act = st[ui.cur] || [], sm = stageMap();
   $('[data-act="prev"]', $('#dock')).disabled = (ui.cur <= 0 && !doc.landing.enabled) || !n;
   $('#dkHome').style.display = doc.landing.enabled ? '' : 'none';
-  $('[data-act="next"]', $('#dock')).disabled = ui.cur >= n - 1 || !n;
+  $('[data-act="next"]', $('#dock')).disabled = (ui.cur >= n - 1 && !doc.ending.enabled) || !n;
   $('#dockSteps').innerHTML = st.map((ids, i) => {
     const title = ids.map(id => { const bb = byId(id); return stepLabel(bb) + ' · ' + bb.heading; }).join('  ∥  ');
     return `<button class="${i === ui.cur ? 'on' : i < ui.cur ? 'done' : ''}${ids.length > 1 ? ' par' : ''}" data-step="${i}" title="${esc(title)}">${ids.length > 1 ? '<i></i><i></i>' : '<i></i>'}</button>`;
@@ -1719,9 +1936,12 @@ const LANDING_TYPES = {
   charts:   { label: 'Charts',       icon: 'chart' },
   hbullets: { label: 'Bullets row',  icon: 'hbullets' },
   image:    { label: 'Image',        icon: 'image' },
-  cta:      { label: 'Call to action', icon: 'arrowR' }
+  cta:      { label: 'Call to action', icon: 'arrowR' },
+  timeline: { label: 'Timeline',     icon: 'calendar' },
+  roadmap:  { label: 'Roadmap',      icon: 'route' }
 };
 const LANDING_ICONS = ['user', 'target', 'people', 'router', 'server', 'cloud', 'shield', 'check', 'tower', 'document', 'calendar', 'warning'];
+function newPhase(period = 'Days', title = 'New phase', items = 'First action\nSecond action') { return { id: uid('p'), period, title, items }; }
 function newChart(title = 'New chart', data = 'Jan | 120\nFeb | 160\nMar | 210', notes = '') { return { id: uid('c'), title, data, notes }; }
 function newSection(type) {
   const id = uid('ls');
@@ -1737,7 +1957,13 @@ function newSection(type) {
     case 'charts': return { id, type, title: 'Scale through', highlight: 'automation', subtitle: 'Monthly volumes delivered across the network upgrade journey.', charts: [newChart()] };
     case 'hbullets': return { id, type, title: 'Key outcomes', items: 'First point\nSecond point\nThird point', scroll: false };
     case 'image': return { id, type, title: '', src: '', caption: '' };
-    case 'cta': return { id, type, title: 'From plan to RFS,', highlight: 'end to end', subtitle: 'Walk through every step of the Network Upgrade (NI) journey.', cta: 'Start Journey' };
+    case 'cta': return { id, type, title: 'From plan to RFS,', highlight: 'end to end', subtitle: 'Walk through every step of the Network Upgrade (NI) journey.', cta: 'Start Journey', action: 'start' };
+    case 'roadmap': return { id, type, eyebrow: 'Roadmap', title: 'Future Scalable', highlight: 'Vision',
+      text: 'From detection to execution, AI automates planning, MOP creation, scheduling and implementation, enabling proactive and autonomous network capacity management.',
+      flowTitle: 'Autonomous Execution Flow',
+      steps: 'System detects network elements nearing capacity thresholds | High Utilization Identified\nAI generates an expansion or optimization plan aligned to policy | Create Plan\nAI engine drafts validated, sequenced method of procedure documents | Automatically Prepares Standardized MOPs\nIntelligent Scheduler selects optimal slot by skill, readiness and criticality | Identifies Best Execution Window\nMinimal manual intervention: fully automated push with post checks | Approved Changes Executed' };
+    case 'timeline': return { id, type, eyebrow: 'Next steps', title: 'The next', highlight: '90 days', subtitle: 'What we will deliver next, phase by phase.',
+      phases: [newPhase('Days 0–30', 'Phase one', 'First action\nSecond action'), newPhase('Days 31–60', 'Phase two', 'First action\nSecond action'), newPhase('Days 61–90', 'Phase three', 'First action\nSecond action')] };
   }
   return null;
 }
@@ -1754,18 +1980,41 @@ function defaultLanding() {
   hb.items = 'New POP integration ~2.5x\nUpgrade activities 2x\n<7-day closure 42% → 67%\nInflow = Outflow, no pendency';
   return { enabled: true, sections: [hero, stats, charts, hb, cta] };
 }
-function normalizeLanding(l) {
-  if (!l || typeof l !== 'object' || !Array.isArray(l.sections)) return defaultLanding();
+/** Ending page shown after the last block: next 90 days + trend charts + close. Placeholder plan, edit in Configure → Pages. */
+function defaultEnding() {
+  const tl = newSection('timeline'), charts = newSection('charts'), cta = newSection('cta');
+  tl.subtitle = 'Building on the zero-touch journey: what we will deliver next, phase by phase.';
+  tl.phases = [
+    newPhase('Days 0–30', 'Scale zero-touch coverage', 'Extend automated MOP creation & validation to more NI variants\nRoute all eligible CRQs through Digital CAB\nBaseline KPIs: cycle time, first-time-right, pendency'),
+    newPhase('Days 31–60', 'Automate the remaining hand-offs', 'Automated impacted-party approvals across all circles\nAuto CRQ & task closure after Physical AT and RFS\nSQ checkpoint validation on every change'),
+    newPhase('Days 61–90', 'Govern & sustain', 'Inflow = Outflow with zero pendency in all 12 circles\nRaise <7-day closure beyond 67%\nMonthly trend review & lessons learnt')
+  ];
+  const lc = defaultLanding().sections.find(x => x.type === 'charts');
+  charts.title = 'The trend we are'; charts.highlight = 'building on'; charts.subtitle = 'Volumes keep rising while closure gets faster: the base for the next 90 days.';
+  charts.charts = lc.charts.map(c => ({ ...c, id: uid('c') }));
+  cta.title = 'Thank you'; cta.highlight = ''; cta.subtitle = 'Questions & discussion'; cta.cta = 'Back to start'; cta.action = 'home';
+  tl.hidden = true;                                // kept for later, not shown in Present
+  return { enabled: true, sections: [charts, newSection('roadmap'), tl, cta] };
+}
+function normalizeLanding(l) { return normalizePage(l, defaultLanding); }
+function normalizePage(l, def) {
+  if (!l || typeof l !== 'object' || !Array.isArray(l.sections)) return def();
   return {
     enabled: l.enabled !== false,
     sections: l.sections.filter(x => x && LANDING_TYPES[x.type]).map(x => {
       const base = newSection(x.type), o = { ...base, ...x, id: String(x.id || base.id) };
       if (x.type === 'charts') o.charts = (Array.isArray(x.charts) ? x.charts : []).map(c => ({ ...newChart(), ...c, id: String(c.id || uid('c')) }));
+      if (x.type === 'timeline') o.phases = (Array.isArray(x.phases) ? x.phases : []).map(ph => ({ ...newPhase(), ...ph, id: String(ph.id || uid('p')) }));
       return o;
     })
   };
 }
 const onLanding = () => ui.mode === 'present' && ui.view === 'landing' && doc.landing.enabled;
+const onEnding = () => ui.mode === 'present' && ui.view === 'ending' && doc.ending.enabled;
+const onOverlay = () => onLanding() || onEnding();
+/** Which page the overlay shows: present → by view; Configure → the page picked in the Pages tab. */
+const pageKey = () => ui.mode === 'present' ? (ui.view === 'ending' ? 'ending' : 'landing') : ui.pageEdit;
+const curPage = () => doc[pageKey()];
 
 /* ---- helpers ---- */
 const splitLines = t => String(t || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
@@ -1810,7 +2059,7 @@ function chartSvg(points) {
 }
 function sectionHtml(s, i) {
   let d = 0; const rv = () => `rv" style="--d:${d++}`;
-  const open = `<section class="lp-sec lp-${s.type}" data-sec="${i}" data-id="${s.id}"><div class="lp-in">`;
+  const open = `<section class="lp-sec lp-${s.type}${s.hidden ? ' is-hidden' : ''}" data-sec="${i}" data-id="${s.id}"><div class="lp-in">`;
   switch (s.type) {
     case 'hero': {
       let q = esc(s.quote || '');
@@ -1825,7 +2074,7 @@ function sectionHtml(s, i) {
           <div class="evo-n to"><div class="evo-ic">${icon(s.toIcon, 30, 1.6)}</div><span>${esc(s.toLabel)}</span></div></div>` : ''}
         ${s.caption ? `<p class="lp-cap ${rv()}">${esc(s.caption)}</p>` : ''}
         ${s.quote ? `<blockquote class="lp-quote ${rv()}">“${q}”</blockquote>` : ''}
-        <div class="lp-ctas ${rv()}"><button class="lp-cta" data-act="start">${esc(s.cta || 'Start Journey')}${icon('arrowR', 19, 2.2)}</button><span class="lp-hint"><kbd>Enter</kbd> to begin · <kbd>↓</kbd> to explore</span></div>
+        <div class="lp-ctas ${rv()}"><button class="lp-btn" data-act="start">${esc(s.cta || 'Start Journey')}${icon('arrowR', 19, 2.2)}</button><span class="lp-hint"><kbd>Enter</kbd> to begin · <kbd>↓</kbd> to explore</span></div>
       </div><div class="lp-scroll" aria-hidden="true">${icon('down', 18)}</div></section>`;
     }
     case 'stats': {
@@ -1853,7 +2102,29 @@ function sectionHtml(s, i) {
     case 'cta':
       return open + `<h2 class="lp-h1 sm ${rv()}">${esc(s.title)}${s.highlight ? ` <span class="hl">${esc(s.highlight)}</span>` : ''}</h2>
         ${s.subtitle ? `<p class="lp-sub ${rv()}">${esc(s.subtitle)}</p>` : ''}
-        <div class="lp-ctas ${rv()}"><button class="lp-cta" data-act="start">${esc(s.cta || 'Start Journey')}${icon('arrowR', 19, 2.2)}</button></div></div></section>`;
+        <div class="lp-ctas ${rv()}"><button class="lp-btn" data-act="${s.action === 'home' ? 'home' : 'start'}">${s.action === 'home' ? icon('home', 18, 2) : ''}${esc(s.cta || 'Start Journey')}${s.action === 'home' ? '' : icon('arrowR', 19, 2.2)}</button></div></div></section>`;
+    case 'roadmap': {
+      const st = pairs(s.steps);
+      return open.replace('<div class="lp-in">', '<div class="lp-in rm">') + `
+        <div class="rm-left">${s.eyebrow ? `<div class="lp-eyebrow ${rv()}">${esc(s.eyebrow)}</div>` : ''}
+          <h2 class="lp-h1 sm ${rv()}">${esc(s.title)}${s.highlight ? ` <span class="hl">${esc(s.highlight)}</span>` : ''}</h2>
+          ${s.text ? `<p class="rm-text ${rv()}">${inlineMd(esc(s.text))}</p>` : ''}</div>
+        <div class="rm-right ${rv()}">${s.flowTitle ? `<div class="rm-ft">${esc(s.flowTitle)}</div>` : ''}
+          <ol class="rm-steps" style="--n:${st.length}"><i class="rm-rail"><b></b></i>
+          ${st.map(([d, l], k) => `<li class="rm-step" style="--k:${k}"><span class="rm-num">${k + 1}</span>
+            <div class="rm-card"><div class="rm-d">${inlineMd(esc(d))}</div>${l ? `<div class="rm-l">${inlineMd(esc(l))}</div>` : ''}</div></li>`).join('')}</ol></div>
+      </div></section>`;
+    }
+    case 'timeline': {
+      const ph = s.phases || [];
+      return open + (s.eyebrow ? `<div class="lp-eyebrow ${rv()}">${esc(s.eyebrow)}</div>` : '') + titleHtml(s, 'lp-h1 sm') +
+        (s.subtitle ? `<p class="lp-sub ${rv()}">${esc(s.subtitle)}</p>` : '') + `
+        <div class="tl n${ph.length}"><div class="tl-rail ${rv()}"><i></i></div>
+        ${ph.map((x, k) => `<div class="tl-ph ${rv()}"><div class="tl-node"><span>${k + 1}</span></div>
+          <div class="tl-card"><div class="tl-period">${esc(x.period)}</div><div class="tl-title">${esc(x.title)}</div>
+          ${splitLines(x.items).length ? `<ul class="tl-list">${splitLines(x.items).map(it => `<li>${inlineMd(esc(it))}</li>`).join('')}</ul>` : ''}</div></div>`).join('')}</div>
+      </div></section>`;
+    }
   }
   return '';
 }
@@ -1861,13 +2132,14 @@ function sectionHtml(s, i) {
 /* ---- render / show / hide ---- */
 let landingObserver = null, landingSig = '';
 function renderLanding(force = false) {
-  const L = doc.landing, sc = $('#lpScroller');
-  const sig = JSON.stringify(L) + '|' + ui.mode;
+  const L0 = curPage(), sc = $('#lpScroller');
+  const L = { ...L0, sections: ui.mode === 'edit' ? L0.sections : L0.sections.filter(x => !x.hidden) };   // hidden sections: preview only
+  const sig = JSON.stringify(L) + '|' + ui.mode + '|' + pageKey();
   if (!force && sig === landingSig) return;
   landingSig = sig;
   const top = sc.scrollTop;
   sc.innerHTML = L.sections.length ? L.sections.map(sectionHtml).join('')
-    : `<section class="lp-sec"><div class="lp-in"><p class="lp-sub">The landing page has no sections. Add some in Configure → Landing.</p></div></section>`;
+    : `<section class="lp-sec"><div class="lp-in"><p class="lp-sub">This page has no sections. Add some in Configure → Pages.</p></div></section>`;
   $('#lpDots').innerHTML = L.sections.length > 1 ? L.sections.map((s, i) => `<button data-lsec="${i}" title="${esc(LANDING_TYPES[s.type].label)}"></button>`).join('') : '';
   sc.scrollTop = force ? 0 : top;
   if (landingObserver) landingObserver.disconnect();
@@ -1903,17 +2175,22 @@ function scrollToSection(i) { const s = landingSections()[i]; if (s) $('#lpScrol
 /** Show / hide the landing overlay to match the current mode, view and inspector tab. */
 function syncLanding() {
   const el = $('#landing');
-  const vis = ui.mode === 'present' ? onLanding() : ui.tab === 'landing';
+  const vis = ui.mode === 'present' ? onOverlay() : ui.tab === 'landing';
   el.classList.toggle('show', vis);
   el.classList.toggle('static', ui.mode === 'edit');
-  el.classList.toggle('off', ui.mode === 'edit' && !doc.landing.enabled);
+  el.classList.toggle('off', ui.mode === 'edit' && !curPage().enabled);
+  el.dataset.page = pageKey();
+  $('.lp-off', el).textContent = pageKey() === 'ending' ? 'Ending page is turned off: Next stops at the last block' : 'Landing page is turned off: Present mode starts directly in the journey';
   document.body.classList.toggle('view-landing', vis);
   if (vis) renderLanding();
 }
 /** Present: next / previous landing section; past the last one the journey starts. */
 function landingStep(dir) {
   const i = landingIndex(), n = landingSections().length;
-  if (dir > 0 && i >= n - 1) return startJourney();
+  if (onEnding()) {
+    if (dir < 0 && i <= 0) return hideEnding();
+    if (dir > 0 && i >= n - 1) return;                 // end of the presentation
+  } else if (dir > 0 && i >= n - 1) return startJourney();
   scrollToSection(clamp(i + dir, 0, n - 1));
 }
 /** Cinematic hand-off: landing fades out, camera starts on the whole flow and glides into step 1. */
@@ -1923,18 +2200,47 @@ function startJourney() {
   ui.view = 'journey'; ui.cur = 0; ui.overview = false; ui.arriving = new Set(); cancelPulses();
   el.classList.add('leaving'); document.body.classList.remove('view-landing');
   setTimeout(() => { el.classList.remove('show', 'leaving'); }, 750 * sp);
-  camTo(fitTarget(), 0);
-  applyStates(); renderHeader(); renderPresentUi(); wake(); saveUi();
-  setTimeout(() => {
-    if (ui.view !== 'journey' || ui.mode !== 'present') return;
-    const ps = panelBlocks();
-    camTo(focusTarget(activeIds().map(byId).filter(Boolean), ps.length > 0), 1400 * sp);
-    if (ps.length) setTimeout(() => { if (ui.view === 'journey' && ui.mode === 'present' && !ui.panelOpen) { openPanel(ps, true); ui.panelOpen = true; renderPresentUi(); } }, 900 * sp);
-  }, 380 * sp);
+  enterShowcase(); saveUi();
 }
+/**
+ * FLOW OVERVIEW: after Start Journey the whole flow is shown zoomed out, every block lit in its
+ * own accent colour (cascading in sequence) with live, coloured connectors. → / Enter / the
+ * "Present journey" button then zooms into step 1 exactly like the normal journey.
+ */
+function enterShowcase() {
+  const sp = speed(), sm = stageMap(), n = stageCount();
+  ui.showcase = true; ui.overview = false;
+  if (ui.panelOpen) { closePanelEl(); ui.panelOpen = false; }
+  for (const [id, el] of blockEls) el.style.setProperty('--ord', sm.has(id) ? sm.get(id) : n);
+  renderEdges();
+  document.body.classList.remove('showcase'); void document.body.offsetWidth;   // restart the cascade
+  document.body.classList.add('showcase');
+  const par = stages().filter(x => x.length > 1).length;
+  $('#scCount').textContent = `${n} steps${par ? ` · ${par} parallel stage${par > 1 ? 's' : ''}` : ''}`;
+  const t = fitTarget();
+  camTo({ tx: t.tx, ty: t.ty, z: t.z }, 0);
+  const W = stage.clientWidth / 2, H = stage.clientHeight / 2, z0 = t.z * 1.12;        // gentle settle-in
+  camTo({ tx: W - (W - t.tx) / t.z * z0, ty: H - (H - t.ty) / t.z * z0, z: z0 }, 0);
+  camTo(t, 1500 * sp);
+  applyStates(); renderHeader(); renderPresentUi();
+}
+function exitShowcase() { ui.showcase = false; document.body.classList.remove('showcase'); }
+/** From the overview into the journey (step 1, or the block that was clicked). */
+function beginJourney(stageIdx = 0) {
+  if (!ui.showcase) return;
+  const sp = speed();
+  exitShowcase();
+  ui.cur = clamp(stageIdx, 0, Math.max(0, stageCount() - 1)); ui.arriving = new Set();
+  applyStates(); renderHeader(); renderPresentUi(); wake(); saveUi();
+  const ps = panelBlocks();
+  camTo(focusTarget(activeIds().map(byId).filter(Boolean), ps.length > 0), 1400 * sp);
+  if (ps.length) setTimeout(() => { if (!ui.showcase && ui.view === 'journey' && ui.mode === 'present' && !ui.panelOpen) { openPanel(ps, true); ui.panelOpen = true; renderPresentUi(); } }, 900 * sp);
+}
+$('#showcaseBar').addEventListener('click', e => { if (e.target.closest('[data-act="begin"]')) beginJourney(0); });
 /** Back to the landing page (from step 1, the Home dock button, the H key or the logo). */
 function showLanding(atEnd = false) {
   if (!doc.landing.enabled || ui.mode !== 'present') return;
+  exitShowcase();
   cancelPulses(); ui.arriving = new Set();
   if (ui.panelOpen) { closePanelEl(); ui.panelOpen = false; }
   ui.view = 'landing'; landingSig = '';
@@ -1943,8 +2249,36 @@ function showLanding(atEnd = false) {
   if (atEnd) $$('.rv', sc).forEach(el => el.classList.add('in'));
   updateLandingDots();
 }
+/** After the last block: the wrap-up page (next 90 days, trends, thank you). */
+function showEnding() {
+  if (!doc.ending.enabled || ui.mode !== 'present') return;
+  cancelPulses(); ui.arriving = new Set();
+  if (ui.panelOpen) { closePanelEl(); ui.panelOpen = false; }
+  ui.view = 'ending'; landingSig = '';
+  syncLanding(); renderHeader(); saveUi();
+  $('#lpScroller').scrollTop = 0; updateLandingDots();
+}
+/** Back from the ending to the last block of the journey. */
+function hideEnding() {
+  if (ui.view !== 'ending') return;
+  const el = $('#landing'), sp = speed();
+  ui.view = 'journey';
+  el.classList.add('leaving'); document.body.classList.remove('view-landing');
+  setTimeout(() => el.classList.remove('show', 'leaving'), 700 * sp);
+  ui.cur = Math.max(0, stageCount() - 1);
+  applyStates(); renderHeader(); renderPresentUi(); wake(); saveUi();
+  const ps = panelBlocks();
+  if (ps.length) { openPanel(ps, true); ui.panelOpen = true; }
+  focusActive(); renderPresentUi();
+}
 $('#landing').addEventListener('click', e => {
-  if (e.target.closest('[data-act="start"]')) { if (ui.mode === 'present') startJourney(); else toast('Start Journey works in Present mode'); return; }
+  if (e.target.closest('[data-act="home"]')) { if (ui.mode === 'present') showLanding(); else toast('Works in Present mode'); return; }
+  if (e.target.closest('[data-act="start"]')) {
+    if (ui.mode !== 'present') { toast('Start Journey works in Present mode'); return; }
+    enterFullscreen();
+    if (onEnding()) { ui.view = 'landing'; if (!doc.landing.enabled) { hideEnding(); return goTo(0); } }
+    startJourney(); return;
+  }
   const dot = e.target.closest('[data-lsec]'); if (dot) return scrollToSection(+dot.dataset.lsec);
   const img = e.target.closest('img[data-zoom]'); if (img) openLightbox(img.src, img.alt);
 });
@@ -1952,7 +2286,7 @@ $('#lpScroller').addEventListener('scroll', debounce(updateLandingDots, 60));
 
 /* ---- Configure → Landing tab ---- */
 function landingInspector() {
-  const L = doc.landing, n = L.sections.length;
+  const L = curPage(), n = L.sections.length, isEnd = ui.pageEdit === 'ending';
   const f = (s, k, label, ph = '') => `<label class="field"><span>${label}</span><input class="inp" data-lf="${k}" value="${esc(s[k])}" placeholder="${esc(ph)}"></label>`;
   const ta = (s, k, label, rows = 3, hint = '') => `<label class="field"><span>${label}</span><textarea class="inp" rows="${rows}" data-lf="${k}">${esc(s[k])}</textarea></label>${hint ? `<p class="hint">${hint}</p>` : ''}`;
   const sel = (s, k, label) => `<label class="field grow"><span>${label}</span><select class="inp" data-lf="${k}">${LANDING_ICONS.map(o => `<option value="${o}"${s[k] === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
@@ -1978,31 +2312,43 @@ function landingInspector() {
           <div class="row" style="flex-wrap:wrap"><button class="btn xs" data-act="ls-img-up">${icon('upload', 13)}${s.src ? 'Replace' : 'Upload'}</button>
           ${s.src ? `<button class="btn xs ghost danger" data-act="ls-img-rm">${icon('trash', 13)}Remove</button>` : ''}</div></div>
           <label class="field"><span>…or image URL</span><input class="inp" data-lf="src" value="${isData || /^\/_blob\//.test(s.src || '') ? '' : esc(s.src)}" placeholder="${s.src ? 'Uploaded image' : 'https://…'}"></label>` + f(s, 'caption', 'Caption', 'Optional'); }
-      case 'cta': return f(s, 'title', 'Title') + f(s, 'highlight', 'Highlighted words (red)') + f(s, 'subtitle', 'Subtitle') + f(s, 'cta', 'Button label');
+      case 'cta': return f(s, 'title', 'Title') + f(s, 'highlight', 'Highlighted words (red)') + f(s, 'subtitle', 'Subtitle') + f(s, 'cta', 'Button label') +
+        `<label class="field"><span>Button action</span><select class="inp" data-lf="action"><option value="start"${s.action !== 'home' ? ' selected' : ''}>Start the journey</option><option value="home"${s.action === 'home' ? ' selected' : ''}>Back to the landing page</option></select></label>`;
+      case 'roadmap': return f(s, 'eyebrow', 'Eyebrow') + f(s, 'title', 'Title') + f(s, 'highlight', 'Highlighted words (red)') + ta(s, 'text', 'Description', 4) +
+        f(s, 'flowTitle', 'Flow title') + ta(s, 'steps', 'Steps', 7, 'One per line: <code>description | highlighted label</code>');
+      case 'timeline': return f(s, 'eyebrow', 'Eyebrow') + f(s, 'title', 'Title') + f(s, 'highlight', 'Highlighted words (red)') + ta(s, 'subtitle', 'Subtitle', 2) +
+        (s.phases || []).map((x, pi) => `<div class="ch-ed" data-pidx="${pi}"><div class="ch-h"><span>${icon('calendar', 13)} Phase ${pi + 1}</span><button class="btn ghost icon xs danger" data-act="ph-del" title="Remove phase">${icon('trash', 13)}</button></div>
+          <div class="row"><label class="field grow"><span>Period</span><input class="inp" data-phf="period" value="${esc(x.period)}" placeholder="Days 0–30"></label>
+          <label class="field grow"><span>Title</span><input class="inp" data-phf="title" value="${esc(x.title)}"></label></div>
+          <label class="field"><span>Actions (one per line)</span><textarea class="inp" rows="4" data-phf="items">${esc(x.items)}</textarea></label></div>`).join('') +
+        ((s.phases || []).length < 5 ? `<button class="btn xs" data-act="ph-add" style="margin-bottom:12px">${icon('plus', 13)}Add phase</button>` : '');
     }
     return '';
   };
   return `<div class="sec">
-    <div class="sw-row" data-act="land-toggle"><span class="grow">Show landing page<small>Present mode opens here; “Start Journey” moves into the flow</small></span>${sw(L.enabled, 'land-toggle')}</div>
-    <p class="hint" style="margin:6px 0 0">The canvas shows a live preview while this tab is open. Present mode keys: <kbd>↓</kbd> next section, <kbd>Enter</kbd> start journey, <kbd>H</kbd> back to this page.</p>
+    <div class="seg full" style="margin-bottom:12px"><button class="${isEnd ? '' : 'on'}" data-act="page-edit" data-v="landing">${icon('home', 13)}Landing</button><button class="${isEnd ? 'on' : ''}" data-act="page-edit" data-v="ending">${icon('calendar', 13)}Ending</button></div>
+    <div class="sw-row" data-act="land-toggle"><span class="grow">${isEnd ? 'Show ending page<small>Next on the last block opens it; ← at its top goes back</small>' : 'Show landing page<small>Present mode opens here; “Start Journey” moves into the flow</small>'}</span>${sw(L.enabled, 'land-toggle')}</div>
+    <p class="hint" style="margin:6px 0 0">The canvas shows a live preview while this tab is open. ${isEnd ? 'Present mode: <kbd>→</kbd> on the last block opens this page, <kbd>↓</kbd> next section, <kbd>H</kbd> landing page.' : 'Present mode keys: <kbd>↓</kbd> next section, <kbd>Enter</kbd> start journey, <kbd>H</kbd> back to this page.'}</p>
   </div>
   <div class="sec"><div class="sec-h"><h4>Sections</h4><span class="sp"></span><span style="font-size:11.5px;color:var(--text-4)">${n}</span></div>
     <div class="ci-list" id="lsList">${L.sections.map((s, i) => `<div class="ci ls" data-id="${s.id}">
       <div class="ci-head"><span class="grip" data-grip title="Drag to reorder">${icon('grip', 15)}</span>
         <span class="ci-type">${icon(LANDING_TYPES[s.type].icon, 14)}${LANDING_TYPES[s.type].label}</span><span class="sp"></span>
-        <button class="btn ghost icon xs" data-act="ls-go" title="Show in preview">${icon('eye', 14)}</button>
+        ${s.hidden ? '<span class="chip" style="height:18px;font-size:9.5px">Hidden</span>' : ''}
+        <button class="btn ghost icon xs${s.hidden ? ' on-hide' : ''}" data-act="ls-hide" title="${s.hidden ? 'Hidden in Present: click to show' : 'Hide in Present (kept for later)'}">${icon(s.hidden ? 'eyeOff' : 'eye', 14)}</button>
+        <button class="btn ghost icon xs" data-act="ls-go" title="Scroll the preview to this section">${icon('target', 14)}</button>
         <button class="btn ghost icon xs" data-act="ls-up" ${i === 0 ? 'disabled' : ''} title="Move up">${icon('up', 14)}</button>
         <button class="btn ghost icon xs" data-act="ls-down" ${i === n - 1 ? 'disabled' : ''} title="Move down">${icon('down', 14)}</button>
         <button class="btn ghost icon xs danger" data-act="ls-del" title="Remove section">${icon('trash', 14)}</button></div>
       <div class="ci-body">${body(s)}</div></div>`).join('')}</div>
     <div class="add-grid three">${Object.entries(LANDING_TYPES).map(([k, t]) => `<button data-act="ls-add" data-v="${k}">${icon(t.icon, 16)}${t.label}</button>`).join('')}</div>
-    <button class="btn xs ghost" data-act="ls-reset" style="margin-top:12px">${icon('reset', 13)}Restore default landing page</button>
+    <button class="btn xs ghost" data-act="ls-reset" style="margin-top:12px">${icon('reset', 13)}Restore default ${isEnd ? 'ending' : 'landing'} page</button>
   </div>`;
 }
-const landingSec = el => { const c = el.closest('.ls'); return c ? doc.landing.sections.find(s => s.id === c.dataset.id) : null; };
+const landingSec = el => { const c = el.closest('.ls'); return c ? curPage().sections.find(s => s.id === c.dataset.id) : null; };
 function previewSection(id) {
   if (ui.mode !== 'edit' || ui.tab !== 'landing') return;
-  const i = doc.landing.sections.findIndex(s => s.id === id); if (i >= 0) requestAnimationFrame(() => scrollToSection(i));
+  const i = curPage().sections.findIndex(s => s.id === id); if (i >= 0) requestAnimationFrame(() => scrollToSection(i));
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2011,7 +2357,7 @@ function previewSection(id) {
 function setMode(m) {
   if (m === ui.mode) return;
   if (m === 'edit' && document.body.classList.contains('read-only')) { toast('You have view-only access to this flow'); return; }
-  ui.mode = m; ui.overview = false;
+  ui.mode = m; ui.overview = false; exitShowcase();
   document.body.classList.toggle('mode-present', m === 'present');
   document.body.classList.toggle('mode-edit', m === 'edit');
   cancelPulses(); ui.arriving = new Set();
@@ -2020,7 +2366,7 @@ function setMode(m) {
   requestAnimationFrame(() => {                       // wait for layout (inspector width) before camera math
     if (m === 'present') {
       ui.sel = null;
-      if (onLanding()) { landingSig = ''; syncLanding(); focusActive(true); }
+      if (onOverlay()) { landingSig = ''; syncLanding(); focusActive(true); }
       else {
         const ps = panelBlocks(); ui.panelTab = 0;
         if (ps.length) { openPanel(ps, true); ui.panelOpen = true; }
@@ -2034,7 +2380,7 @@ function setMode(m) {
   });
   renderHeader(); renderLogo(); saveUi();
 }
-$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; if (b.dataset.mode === 'present') presentNow(); else setMode('edit'); });
 $('#logoSlot').addEventListener('click', () => { if (ui.mode === 'edit') uploadLogo(); else if (!onLanding()) showLanding(); });
 
 function select(type, id) {
@@ -2232,7 +2578,7 @@ function endDrag() {
   }
   if (!d.moved) {
     if (ui.mode === 'edit') { if (ui.connect) { ui.connectFrom = null; $('#guideLayer').innerHTML = ''; applyStates(); } else if (ui.sel) select(null); }
-    else if (d.click) { const i = stageOf(d.click); if (i >= 0) goTo(i); }
+    else if (d.click) { const i = stageOf(d.click); if (i >= 0) { if (ui.showcase) beginJourney(i); else goTo(i); } }
   }
 }
 stage.addEventListener('pointerup', endDrag);
@@ -2295,7 +2641,7 @@ function renderInspector() {
   else if (ui.tab === 'landing') insp.innerHTML = landingInspector();
   else insp.innerHTML = settingsInspector();
   insp.scrollTop = st;
-  const lsl = $('#lsList'); if (lsl) sortable(lsl, '.ls', ids => { doc.landing.sections = ids.map(id => doc.landing.sections.find(x => x.id === id)); changed('ls-sort', { inspector: true }); });
+  const lsl = $('#lsList'); if (lsl) sortable(lsl, '.ls', ids => { const pg = curPage(); pg.sections = ids.map(id => pg.sections.find(x => x.id === id)); changed('ls-sort', { inspector: true }); });
   const ci = $('#ciList'); if (ci) sortable(ci, '.ci', ids => { const b = byId(ui.sel.id); b.content = ids.map(id => b.content.find(i => i.id === id)); changed('ci-sort', { inspector: true }); });
   const ol = $('#orderList'); if (ol) sortable(ol, '.order-item', ids => { const cur = activeId(); doc.order = ids; ui.cur = Math.max(0, stageOf(cur)); changed('order', { inspector: true }); });
 }
@@ -2313,6 +2659,8 @@ function blockInspector(b) {
       <button class="btn ghost icon xs danger" data-act="del" title="Delete (Del)">${icon('trash', 15)}</button></div>
     <label class="field"><span>Heading</span><input class="inp" data-b="heading" value="${esc(b.heading)}" maxlength="90"></label>
     <label class="field"><span>Subtitle</span><input class="inp" data-b="subtitle" value="${esc(b.subtitle)}" maxlength="120"></label>
+    ${(() => { const f = kwSplit(b).found; return f.length ? `<div class="field"><span class="flabel">Badge colours <span style="color:var(--text-4)">· shared by every block and tag with this name</span></span>
+      <div class="tag-ed">${f.map(k => `<div class="tag-row"><span class="kw" style="--kc:${safeColor(k.color)};min-width:78px">${esc(k.text.trim())}</span>${colorCtl(k.color, 'kw-color', 'data-kwc', `data-kid="${k.id}"`)}</div>`).join('')}</div></div>` : ''; })()}
     <div class="field"><span class="flabel">Step number</span>
       <div class="row"><div class="seg sm"><button class="${auto ? 'on' : ''}" data-act="num-auto">Auto</button><button class="${auto ? '' : 'on'}" data-act="num-manual">Manual</button></div>
       <input class="inp grow" data-b="num" value="${esc(auto ? '' : b.num)}" placeholder="${esc(stepLabel(b))} (auto)" ${auto ? 'disabled' : ''}></div></div>
@@ -2362,6 +2710,9 @@ function itemEditor(it, i, n) {
         ${f('caption', 'Caption', 'Optional')}`; break; }
     case 'kpi': body = `<div class="row">${f('value', 'Value', '99.9%').replace('class="field"', 'class="field grow"')}${f('label', 'Label', 'Uptime').replace('class="field"', 'class="field grow"')}</div><p class="hint">Consecutive KPI items are shown side by side.</p>`; break;
     case 'callout': body = `<div class="field"><div class="seg sm">${['info', 'risk', 'note'].map(v => `<button class="${it.variant === v ? 'on' : ''}" data-act="ci-variant" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>
+        <div class="field"><span class="flabel">Colour</span><div class="swatches">
+          <button class="sw-def${!it.color ? ' on' : ''}" data-act="ci-color" data-v="" title="Default for this type">Default</button>
+          ${TAG_COLORS.map(c => `<button class="sw sm${(it.color || '').toUpperCase() === c ? ' on' : ''}" style="background:${c}" data-act="ci-color" data-v="${c}" title="${c}"></button>`).join('')}</div></div>
         ${f('title', 'Title', 'Optional')}<label class="field"><span>Text</span><textarea class="inp" rows="3" data-ci="text">${esc(it.text)}</textarea></label>`; break;
     case 'divider': body = `<p class="hint" style="margin:0 0 10px">A thin red-to-grey rule between sections.</p>`; break;
     case 'hbullets': body = `<label class="field"><span>Items (one per line)</span><textarea class="inp" rows="4" data-ci="items">${esc(it.items)}</textarea></label>
@@ -2369,7 +2720,8 @@ function itemEditor(it, i, n) {
         <div class="sw-row" data-act="ci-scroll" style="margin-bottom:6px"><span class="grow">Scroll as a ticker</span>${sw(!!it.scroll, 'ci-scroll')}</div>`; break;
     case 'tags': body = `<div class="tag-ed">${(it.tags || []).map((t, ti) => `<div class="tag-row" data-ti="${ti}">
         <input class="inp" data-tag="text" value="${esc(t.text)}" placeholder="Tag text" maxlength="40">
-        <div class="tag-sw">${TAG_COLORS.map(c => `<button class="sw sm${safeColor(t.color).toUpperCase() === c ? ' on' : ''}" style="background:${c}" data-act="tag-color" data-v="${c}" title="${c}"></button>`).join('')}</div>
+        ${colorCtl(tagColor(t), 'tag-color', 'data-tagc')}
+        ${kwForText(t.text) ? `<span class="kw-link" title="This tag is a highlighted name: its colour is shared with the block badges">${icon('link', 12)}</span>` : ''}
         <button class="btn ghost icon xs danger" data-act="tag-del" title="Remove tag">${icon('x', 13)}</button></div>`).join('')}</div>
         <button class="btn xs" data-act="tag-add" style="margin:2px 0 12px">${icon('plus', 13)}Add tag</button>`; break;
   }
@@ -2427,10 +2779,33 @@ function settingsInspector() {
     ${row('showProgress', 'Show progress bar')}
     ${row('snap', 'Snap to grid', 'Hold Alt while dragging to place freely')}
   </div>
+  <div class="sec"><div class="sec-h"><h4>Flow overview</h4></div>
+    <p class="hint">Shown above the whole flow after “Start Journey”. Legend colours match the block accent colours; each shows how many steps use it.</p>
+    <label class="field"><span>Small line above the title</span><input class="inp" data-s="overviewEyebrow" value="${esc(s.overviewEyebrow || '')}"></label>
+    <label class="field"><span>Title</span><input class="inp" data-s="overviewTitle" value="${esc(s.overviewTitle || '')}"></label>
+    <span class="flabel">Legend</span>
+    <div class="tag-ed">${(s.legend || []).map((l, li) => `<div class="tag-row" data-li="${li}">
+      <input class="inp" data-lg="text" value="${esc(l.text)}" placeholder="e.g. Automated" maxlength="30">
+      ${colorCtl(l.color, 'lg-color', 'data-lgc', `data-lid="${l.id}"`)}
+      <button class="btn ghost icon xs danger" data-act="lg-del" title="Remove">${icon('x', 13)}</button></div>`).join('')}</div>
+    <button class="btn xs" data-act="lg-add">${icon('plus', 13)}Add legend item</button>
+    <p class="hint" style="margin-top:8px">Tip: set each block's colour in Block → Accent colour (e.g. green for automated, red for manual).</p>
+  </div>
+  <div class="sec"><div class="sec-h"><h4>Highlighted names</h4></div>
+    <p class="hint">Names found in a block's subtitle (systems, teams) appear as bold colour badges on the card and in its detail panel.</p>
+    <div class="tag-ed">${(s.keywords || []).map((k, ki) => `<div class="tag-row" data-ki="${ki}">
+      <input class="inp" data-kw="text" value="${esc(k.text)}" placeholder="Name, e.g. InfraSol" maxlength="30">
+      ${colorCtl(k.color, 'kw-color', 'data-kwc', `data-kid="${k.id}"`)}
+      <button class="btn ghost icon xs danger" data-act="kw-del" title="Remove">${icon('x', 13)}</button></div>`).join('')}</div>
+    <button class="btn xs" data-act="kw-add">${icon('plus', 13)}Add name</button>
+  </div>
   <div class="sec"><div class="sec-h"><h4>Data</h4></div>
     <div class="row" style="margin-bottom:8px"><button class="btn grow" data-act="export">${icon('download', 14)}Export JSON</button><button class="btn grow" data-act="import">${icon('upload', 14)}Import JSON</button></div>
     <button class="btn wide danger" data-act="reset">${icon('reset', 14)}Reset to sample</button>
     <p class="hint" style="margin-top:10px">Everything autosaves in this browser. Export a JSON backup before presenting on another machine.</p>
+  </div>
+  <div class="sec"><div class="sec-h"><h4>Version</h4></div>
+    <p class="hint" style="margin:0">Build <b style="color:var(--text-2)">${esc(buildStamp() || 'local copy')}</b>. If another browser shows an older build, reload it with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.</p>
   </div>
   <div class="sec"><div class="sec-h"><h4>Shortcuts</h4></div><div class="kbd-list">
     <span><kbd>E</kbd></span><span>Present / Configure</span>
@@ -2478,11 +2853,16 @@ function sortable(list, itemSel, onDone) {
 }
 
 /* ---- inspector events (delegated) ---- */
+insp.addEventListener('change', e => { if (e.target.matches('input[type=color][data-kwc], input[type=color][data-tagc], input[type=color][data-lgc]')) renderInspector(); });
 insp.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.lf) {
     const sct = landingSec(t); if (!sct) return;
     sct[t.dataset.lf] = t.value; renderAll(); History.commit('lf.' + sct.id + t.dataset.lf); return;
+  }
+  if (t.dataset.phf) {
+    const sct = landingSec(t), ph = sct && sct.phases[+t.closest('.ch-ed').dataset.pidx]; if (!ph) return;
+    ph[t.dataset.phf] = t.value; renderAll(); History.commit('phf.' + ph.id + t.dataset.phf); return;
   }
   if (t.dataset.chf) {
     const sct = landingSec(t), ch = sct && sct.charts[+t.closest('.ch-ed').dataset.cidx]; if (!ch) return;
@@ -2498,6 +2878,26 @@ insp.addEventListener('input', e => {
     if (k === 'num' || k === 'heading') { const chip = $('.sec-h .chip', insp); if (chip) chip.textContent = 'Step ' + stepLabel(b); }
     if (k === 'accent') $$('.sw', insp).forEach(s => s.classList.toggle('on', s.dataset.v === t.value.toUpperCase()));
     History.commit('b.' + k + b.id);
+  } else if (t.dataset.lg) {
+    const l = (doc.settings.legend || [])[+t.closest('.tag-row').dataset.li]; if (!l) return;
+    l.text = t.value; renderAll(); History.commit('lg.' + l.id);
+  } else if (t.hasAttribute('data-lgc')) {
+    const l = (doc.settings.legend || []).find(x => x.id === t.dataset.lid); if (!l) return;
+    l.color = t.value.toUpperCase(); renderAll(); History.commit('lgc.' + l.id);
+    t.closest('.tag-sw').querySelectorAll('.sw').forEach(x => x.classList.remove('on')); t.parentElement.classList.add('on');
+  } else if (t.hasAttribute('data-kwc')) {
+    const kk = kwById(t.dataset.kid); if (!kk) return;
+    kk.color = t.value.toUpperCase(); renderAll(); History.commit('kwc.' + kk.id);
+    const row = t.closest('.tag-row'); if (row) { row.querySelectorAll('.sw').forEach(x => x.classList.remove('on')); t.parentElement.classList.add('on'); const bd = row.querySelector('.kw'); if (bd) bd.style.setProperty('--kc', kk.color); }
+  } else if (t.hasAttribute('data-tagc')) {
+    const b = byId(ui.sel?.id), it = b && b.content.find(i => i.id === t.closest('.ci').dataset.id); if (!it) return;
+    const tg = it.tags[+t.closest('.tag-row').dataset.ti]; if (!tg) return;
+    const c = t.value.toUpperCase(), kk = kwForText(tg.text); tg.color = c; if (kk) kk.color = c;
+    renderAll(); History.commit('tagc.' + it.id + t.closest('.tag-row').dataset.ti);
+    t.closest('.tag-sw').querySelectorAll('.sw').forEach(x => x.classList.remove('on')); t.parentElement.classList.add('on');
+  } else if (t.dataset.kw) {
+    const kk = (doc.settings.keywords || [])[+t.closest('.tag-row').dataset.ki]; if (!kk) return;
+    kk.text = t.value; renderAll(); History.commit('kw.' + kk.id);
   } else if (t.dataset.tag) {
     const b = byId(ui.sel?.id), it = b && b.content.find(i => i.id === t.closest('.ci').dataset.id); if (!it) return;
     const tg = it.tags[+t.closest('.tag-row').dataset.ti]; if (!tg) return;
@@ -2525,12 +2925,16 @@ insp.addEventListener('click', async e => {
   const ordEl = el.closest('.order-item'), oid = ordEl?.dataset.id;
   switch (act) {
     case 'add-block': return addBlock();
-    case 'land-toggle': doc.landing.enabled = !doc.landing.enabled; return changed('land', { inspector: true });
-    case 'ls-add': { const ns = newSection(v); doc.landing.sections.push(ns); changed('ls-add', { inspector: true }); return previewSection(ns.id); }
+    case 'land-toggle': curPage().enabled = !curPage().enabled; return changed('land', { inspector: true });
+    case 'page-edit': ui.pageEdit = v === 'ending' ? 'ending' : 'landing'; landingSig = ''; renderInspector(); return syncLanding();
+    case 'ph-add': { const sct = landingSec(el); sct.phases.push(newPhase()); return changed('ph-add', { inspector: true }); }
+    case 'ph-del': { const sct = landingSec(el); sct.phases.splice(+el.closest('.ch-ed').dataset.pidx, 1); return changed('ph-del', { inspector: true }); }
+    case 'ls-add': { const ns = newSection(v); curPage().sections.push(ns); changed('ls-add', { inspector: true }); return previewSection(ns.id); }
     case 'ls-go': return previewSection(landingSec(el).id);
-    case 'ls-up': case 'ls-down': { const arr = doc.landing.sections, i = arr.indexOf(landingSec(el)), j = act === 'ls-up' ? i - 1 : i + 1;
+    case 'ls-hide': { const sct = landingSec(el); sct.hidden = !sct.hidden; changed('ls-hide', { inspector: true }); previewSection(sct.id); return toast(sct.hidden ? 'Section hidden in Present (still editable here)' : 'Section shown in Present'); }
+    case 'ls-up': case 'ls-down': { const arr = curPage().sections, i = arr.indexOf(landingSec(el)), j = act === 'ls-up' ? i - 1 : i + 1;
       if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; changed('ls-move', { inspector: true }); return previewSection(arr[j].id); }
-    case 'ls-del': { const sct = landingSec(el); doc.landing.sections = doc.landing.sections.filter(x => x !== sct); changed('ls-del', { inspector: true }); return toast('Section removed (Ctrl+Z to undo)'); }
+    case 'ls-del': { const sct = landingSec(el), pg = curPage(); pg.sections = pg.sections.filter(x => x !== sct); changed('ls-del', { inspector: true }); return toast('Section removed (Ctrl+Z to undo)'); }
     case 'ls-toggle': { const sct = landingSec(el); sct[el.dataset.k] = !sct[el.dataset.k]; return changed('ls-toggle', { inspector: true }); }
     case 'ch-add': { const sct = landingSec(el); sct.charts.push(newChart()); return changed('ch-add', { inspector: true }); }
     case 'ch-del': { const sct = landingSec(el); sct.charts.splice(+el.closest('.ch-ed').dataset.cidx, 1); return changed('ch-del', { inspector: true }); }
@@ -2538,8 +2942,9 @@ insp.addEventListener('click', async e => {
       try { sct.src = await storeImage(f); changed('ls-img', { inspector: true }); toast('Image added'); } catch (err) { toast(err.message, true); } return; }
     case 'ls-img-rm': landingSec(el).src = ''; return changed('ls-img', { inspector: true });
     case 'ls-reset': {
-      const ok = await confirmDialog({ title: 'Restore the default landing page?', message: 'Your landing sections are replaced with the default hero, stats, charts, outcomes and call to action. Ctrl+Z undoes it.', ok: 'Restore', danger: true });
-      if (!ok) return; doc.landing = defaultLanding(); return changed('ls-reset', { inspector: true }); }
+      const end = ui.pageEdit === 'ending';
+      const ok = await confirmDialog({ title: `Restore the default ${end ? 'ending' : 'landing'} page?`, message: `Its sections are replaced with the default ${end ? 'next-90-days timeline, trend charts and thank-you' : 'hero, stats, charts, outcomes and call to action'}. Ctrl+Z undoes it.`, ok: 'Restore', danger: true });
+      if (!ok) return; doc[end ? 'ending' : 'landing'] = end ? defaultEnding() : defaultLanding(); return changed('ls-reset', { inspector: true }); }
     case 'ci-scroll': it.scroll = !it.scroll; return changed('ci-scroll', { inspector: true });
     case 'dup': return duplicateBlock();
     case 'del': return deleteSelection();
@@ -2559,12 +2964,23 @@ insp.addEventListener('click', async e => {
     case 'ci-down': if (ci < b.content.length - 1) { b.content.splice(ci + 1, 0, b.content.splice(ci, 1)[0]); changed('ci-move', { inspector: true }); } return;
     case 'ci-level': it.level = +v; return changed('ci', { inspector: true });
     case 'ci-variant': it.variant = v; return changed('ci', { inspector: true });
+    case 'ci-color': it.color = v; return changed('ci-color', { inspector: true });
+    case 'lg-add': { const ll = doc.settings.legend = doc.settings.legend || []; const used = ll.map(x => x.color);
+      ll.push({ id: uid('lg'), text: '', color: TAG_COLORS.find(c => !used.includes(c)) || TAG_COLORS[0] }); changed('lg-add', { inspector: true });
+      return requestAnimationFrame(() => { const r = $$('[data-lg="text"]').pop(); if (r) r.focus(); }); }
+    case 'lg-del': doc.settings.legend.splice(+el.closest('.tag-row').dataset.li, 1); return changed('lg-del', { inspector: true });
+    case 'lg-color': { const l = (doc.settings.legend || []).find(x => x.id === el.dataset.lid); if (l) l.color = v; return changed('lg-color', { inspector: true }); }
+    case 'kw-add': { const kl = doc.settings.keywords = doc.settings.keywords || []; const used = kl.map(k => k.color);
+      kl.push({ id: uid('k'), text: '', color: TAG_COLORS.find(c => !used.includes(c)) || TAG_COLORS[0] }); changed('kw-add', { inspector: true });
+      return requestAnimationFrame(() => { const r = $$('[data-kw="text"]').pop(); if (r) r.focus(); }); }
+    case 'kw-del': doc.settings.keywords.splice(+el.closest('.tag-row').dataset.ki, 1); return changed('kw-del', { inspector: true });
+    case 'kw-color': { const kk = kwById(el.dataset.kid); if (kk) kk.color = v; return changed('kw-color', { inspector: true }); }
     case 'tag-add': { it.tags = it.tags || []; const used = it.tags.map(t => t.color);
       it.tags.push({ id: uid('t'), text: 'New tag', color: TAG_COLORS.find(c => !used.includes(c)) || TAG_COLORS[0] });
       changed('tag-add', { inspector: true });
-      return requestAnimationFrame(() => { const r = $$(`.ci[data-id="${it.id}"] .tag-row input`).pop(); if (r) { r.focus(); r.select(); } }); }
+      return requestAnimationFrame(() => { const r = $$(`.ci[data-id="${it.id}"] .tag-row input[data-tag="text"]`).pop(); if (r) { r.focus(); r.select(); } }); }
     case 'tag-del': it.tags.splice(+el.closest('.tag-row').dataset.ti, 1); return changed('tag-del', { inspector: true });
-    case 'tag-color': it.tags[+el.closest('.tag-row').dataset.ti].color = v; return changed('tag-color', { inspector: true });
+    case 'tag-color': { const tg = it.tags[+el.closest('.tag-row').dataset.ti], kk = kwForText(tg.text); tg.color = v; if (kk) kk.color = v; return changed('tag-color', { inspector: true }); }
     case 'ci-img-up': { const f = await pickFile('image/*'); if (!f) return;
       try { it.src = await storeImage(f); changed('ci-img', { inspector: true }); toast('Image added'); } catch (err) { toast(err.message, true); } return; }
     case 'ci-img-rm': it.src = ''; return changed('ci-img', { inspector: true });
@@ -2624,18 +3040,30 @@ document.addEventListener('keydown', e => {
   if ($('#dialogWrap').classList.contains('open')) { if (k === 'Escape') closeDialog(false); if (k === 'Enter') { e.preventDefault(); closeDialog(true); } return; }
   if ($('#lightbox').classList.contains('open')) { if (k === 'Escape' || k === ' ' || k === 'Enter') { e.preventDefault(); closeLightbox(); } return; }
   if (typing) { if (k === 'Escape') e.target.blur(); return; }
-  if (!mod && !e.altKey && (k === 'e' || k === 'E') && !document.body.classList.contains('read-only')) { e.preventDefault(); setMode(ui.mode === 'present' ? 'edit' : 'present'); return; }
+  if (!mod && !e.altKey && (k === 'e' || k === 'E') && !document.body.classList.contains('read-only')) { e.preventDefault(); if (ui.mode === 'present') setMode('edit'); else presentNow(); return; }
 
   if (ui.mode === 'present') {
     $('#keyHint').classList.add('gone');
     if (mod) return;
-    if (onLanding()) {
+    if (onOverlay()) {
+      const ending = onEnding();
       switch (k) {
         case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Spacebar': e.preventDefault(); return landingStep(1);
-        case 'ArrowLeft': case 'ArrowUp': case 'PageUp': e.preventDefault(); return landingStep(-1);
-        case 'Enter': e.preventDefault(); return startJourney();
+        case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': e.preventDefault(); return landingStep(-1);
+        case 'Escape': if (ending) { e.preventDefault(); return hideEnding(); } return;
+        case 'h': case 'H': if (ending) { e.preventDefault(); return showLanding(); } return;
+        case 'Enter': if (ending) return; e.preventDefault(); enterFullscreen(); return startJourney();
         case 'Home': e.preventDefault(); return scrollToSection(0);
         case 'End': e.preventDefault(); return scrollToSection(landingSections().length - 1);
+        case 'f': case 'F': e.preventDefault(); return toggleFullscreen();
+      }
+      return;
+    }
+    if (ui.showcase) {
+      switch (k) {
+        case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Spacebar': case 'Enter': e.preventDefault(); return beginJourney(0);
+        case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': e.preventDefault(); return doc.landing.enabled ? showLanding(true) : beginJourney(0);
+        case 'h': case 'H': e.preventDefault(); return showLanding();
         case 'f': case 'F': e.preventDefault(); return toggleFullscreen();
       }
       return;
@@ -2645,7 +3073,7 @@ document.addEventListener('keydown', e => {
       case 'ArrowRight': case 'PageDown': case ' ': case 'Spacebar': case 'ArrowDown': e.preventDefault(); return next();
       case 'ArrowLeft': case 'PageUp': case 'Backspace': case 'ArrowUp': e.preventDefault(); return prev();
       case 'Home': e.preventDefault(); return ui.cur === 0 ? showLanding() : goTo(0);
-      case 'End': e.preventDefault(); return goTo(stageCount() - 1);
+      case 'End': e.preventDefault(); return ui.cur >= stageCount() - 1 && doc.ending.enabled ? showEnding() : goTo(stageCount() - 1);
       case 'f': case 'F': e.preventDefault(); return toggleFullscreen();
       case 'o': case 'O': e.preventDefault(); return toggleOverview();
       case 'd': case 'D': e.preventDefault(); return togglePanel();
@@ -2674,7 +3102,7 @@ document.addEventListener('keydown', e => {
   }
 });
 stage.addEventListener('scroll', () => { stage.scrollLeft = 0; stage.scrollTop = 0; });   // the canvas never scrolls; the camera moves instead
-window.addEventListener('resize', debounce(() => { syncPanelWidth(); if (ui.mode === 'present') { if (ui.overview) fitAll(true); else focusActive(true); } }, 150));
+window.addEventListener('resize', debounce(() => { syncPanelWidth(); if (ui.mode === 'present') { if (ui.overview || ui.showcase) fitAll(true); else focusActive(true); } }, 150));
 
 /* ═══════════════════════════════════════════════════════════════════════
    JS 10 · BOOT
