@@ -1285,7 +1285,7 @@ function normalize(d) {
       heading: String(b.heading ?? 'Untitled'), subtitle: String(b.subtitle ?? ''),
       icon: b.icon === '' || BLOCK_ICONS.includes(b.icon) ? b.icon : 'document', thumb: String(b.thumb || ''),
       accent: /^#[0-9a-f]{3,8}$/i.test(b.accent || '') ? b.accent : RED, panel: !!b.panel, parallel: !!b.parallel,
-      tree: !!b.tree, treeDepth: Math.min(8, Math.max(1, Math.round(+b.treeDepth) || 3)),
+      tree: !!b.tree, treeSkip: !!b.treeSkip, treeDepth: Math.min(8, Math.max(1, Math.round(+b.treeDepth) || 3)),
       content: Array.isArray(b.content) ? b.content.filter(i => i && ITEM_TYPES[i.type]).map(i => ({ ...newItem(i.type), ...i, id: String(i.id || uid('i')) })) : []
     });
   });
@@ -1773,7 +1773,7 @@ function applyEdgeStates() {
   const selE = ui.sel && ui.sel.type === 'edge' ? ui.sel.id : null;
   const cls = e => {
     const fi = sm.has(e.from) ? sm.get(e.from) : -1, ti = sm.has(e.to) ? sm.get(e.to) : -1;
-    const fromTree = !!byId(e.from)?.tree && ui.mode === 'present' && !ui.showcase;   // a tree block's branches count as walked once revealed
+    const fromTree = !!byId(e.from)?.tree && !byId(e.to)?.treeSkip && ui.mode === 'present' && !ui.showcase;   // a tree block's branches count as walked once revealed
     const walked = fi >= 0 && (ti === fi + 1 || (fromTree && ti > fi)) && ti <= ui.cur && !ui.arriving.has(e.to);
     if (walked && act.has(e.to)) return 'is-in';
     if (walked) return 'is-done';
@@ -2154,7 +2154,7 @@ function treeOf(rootId, depth) {
   for (let d = 1; d <= depth && level.length; d++) {
     const nxt = [];
     level.forEach(n => {
-      doc.edges.filter(e => e.from === n.id && !seen.has(e.to) && byId(e.to))
+      doc.edges.filter(e => e.from === n.id && !seen.has(e.to) && byId(e.to) && !byId(e.to).treeSkip)
         .sort((a, b) => rank(a.to) - rank(b.to))
         .forEach(e => { if (seen.has(e.to)) return; seen.add(e.to); const k = { id: e.to, d, kids: [], label: e.label || '', parent: n }; n.kids.push(k); nxt.push(k); });
     });
@@ -3115,6 +3115,10 @@ function blockInspector(b) {
     <div class="swatches">${ACCENTS.map(c => `<button class="sw${(b.accent || RED).toUpperCase() === c ? ' on' : ''}" style="background:${c}" data-act="accent" data-v="${c}" title="${c}"></button>`).join('')}
       <input type="color" class="inp" data-b="accent" value="${esc(/^#[0-9a-f]{6}$/i.test(b.accent) ? b.accent : RED)}" title="Custom colour"></div>
   </div>
+  ${(() => { const ps = doc.edges.filter(e => e.to === b.id && byId(e.from)?.tree).map(e => byId(e.from).heading);
+    return ps.length ? `<div class="sec">
+    <div class="sw-row" data-act="toggle-tree-skip"><span class="grow">Keep separate from branch reveal<small>${b.treeSkip ? `Always visible as its own box, not one of “${esc(ps[0])}”’s branches` : `Revealed as a branch of “${esc(ps[0])}” when the journey reaches it`}</small></span>${sw(!!b.treeSkip, 'toggle-tree-skip')}</div>
+  </div>` : ''; })()}
   <div class="sec">
     <div class="sw-row" data-act="toggle-tree"><span class="grow">Reveal branches one by one<small>The steps this one leads to stay hidden on the canvas; each appears as the presentation moves forward, its connector drawn in from this step</small></span>${sw(!!b.tree, 'toggle-tree')}</div>
     ${b.tree ? `<div class="field" style="margin-top:8px"><span class="flabel">Levels revealed <span style="color:var(--text-4)">· how far below this step blocks stay hidden</span></span>
@@ -3393,6 +3397,7 @@ insp.addEventListener('click', async e => {
     case 'thumb-rm': b.thumb = ''; return changed('thumb', { inspector: true });
     case 'accent': b.accent = v; return changed('accent', { inspector: true });
     case 'toggle-panel': b.panel = !b.panel; changed('panel', { inspector: true }); return refreshPreview();
+    case 'toggle-tree-skip': b.treeSkip = !b.treeSkip; return changed('tree', { inspector: true });
     case 'toggle-tree': b.tree = !b.tree; b.treeDepth = b.treeDepth || 3; return changed('tree', { inspector: true });
     case 'tree-depth': b.treeDepth = clamp(+v || 3, 1, 8); return changed('tree', { inspector: true });
     case 'tree-preview': return openTree(b.id, { from: blockEls.get(b.id), full: true });
