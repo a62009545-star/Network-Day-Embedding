@@ -691,6 +691,8 @@ body.view-landing .dock,body.view-landing .choices,body.view-landing .key-hint{d
 .tree-empty{position:absolute;left:50%;top:150px;transform:translateX(-50%);color:var(--text-3);font-size:14px;white-space:nowrap}
 .tree-foot{flex:none;margin:8px 0 24px;font-size:12.5px;color:var(--text-3);display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:center;padding:0 20px}
 .tree-foot span{display:flex;gap:6px;align-items:center}
+body.mode-present .block.is-tree-hidden{opacity:0!important;transform:scale(.82)!important;pointer-events:none}
+body.mode-present .edge.is-tree-hidden,body.mode-present .edge-label.is-tree-hidden{opacity:0!important}
 body.tree-open .dock,body.tree-open .choices,body.tree-open .key-hint{opacity:0!important;pointer-events:none!important}
 @media (prefers-reduced-motion:reduce){.tree-ov.open,.tree-path,.tree-node,.tree-lbl{animation-duration:.01s!important;animation-delay:0s!important}}
 /* ═══════════════════════════ CSS 12 · THEME SWITCH ═══════════════════════════
@@ -1705,7 +1707,7 @@ function blockInner(b) {
       <div class="b-num">STEP ${esc(stepLabel(b))}</div>
       <div class="b-badges">
         ${isParallel(b.id) ? `<span class="par-tag ico" title="Runs in parallel with the other steps of this stage">${icon('parallel', 12, 2.2)}</span>` : ''}
-        ${b.tree ? `<span class="b-panel" title="Expands as a tree when reached">${icon('tree', 14)}</span>` : ''}
+        ${b.tree ? `<span class="b-panel" title="Reveals its branches one by one in Present">${icon('tree', 14)}</span>` : ''}
         ${hasPanel(b) ? `<span class="b-panel" title="Has a detail panel">${icon('panel', 14)}</span>` : ''}
         <span class="b-check">${icon('checkBold', 13, 2.6)}</span>
       </div>
@@ -1753,8 +1755,9 @@ function stateOf(id, sm = stageMap()) {
   return i < ui.cur ? 'done' : 'upcoming';
 }
 function applyStates() {
-  const selB = ui.sel && ui.sel.type === 'block' ? ui.sel.id : null, sm = stageMap();
+  const selB = ui.sel && ui.sel.type === 'block' ? ui.sel.id : null, sm = stageMap(), hid = treeHiddenSet();
   for (const [id, el] of blockEls) {
+    el.classList.toggle('is-tree-hidden', hid.has(id));
     const st = stateOf(id, sm);
     el.classList.toggle('is-active', st === 'active');
     el.classList.toggle('is-done', st === 'done');
@@ -1770,19 +1773,21 @@ function applyEdgeStates() {
   const selE = ui.sel && ui.sel.type === 'edge' ? ui.sel.id : null;
   const cls = e => {
     const fi = sm.has(e.from) ? sm.get(e.from) : -1, ti = sm.has(e.to) ? sm.get(e.to) : -1;
-    const walked = fi >= 0 && ti === fi + 1 && ti <= ui.cur && !ui.arriving.has(e.to);
+    const fromTree = !!byId(e.from)?.tree && ui.mode === 'present' && !ui.showcase;   // a tree block's branches count as walked once revealed
+    const walked = fi >= 0 && (ti === fi + 1 || (fromTree && ti > fi)) && ti <= ui.cur && !ui.arriving.has(e.to);
     if (walked && act.has(e.to)) return 'is-in';
     if (walked) return 'is-done';
     if (act.has(e.from) && ti >= 0 && ti !== fi) return 'is-out';
     return 'is-dim';
   };
+  const hid = treeHiddenSet(), gone = e => hid.has(e.from) || hid.has(e.to) ? ' is-tree-hidden' : '';
   $$('#edgeLayer .edge').forEach(g => {
     const e = edgeById(g.dataset.edge); if (!e) return;
-    g.setAttribute('class', 'edge ' + cls(e) + (e.id === selE ? ' is-sel' : ''));
+    g.setAttribute('class', 'edge ' + cls(e) + (e.id === selE ? ' is-sel' : '') + gone(e));
   });
   $$('#labels .edge-label').forEach(l => {
     const e = edgeById(l.dataset.edge); if (!e) return;
-    l.className = 'edge-label ' + cls(e) + (e.id === selE ? ' is-sel' : '');
+    l.className = 'edge-label ' + cls(e) + (e.id === selE ? ' is-sel' : '') + gone(e);
   });
 }
 
@@ -2000,7 +2005,7 @@ async function goTo(idx, { edge = null } = {}) {
   idx = clamp(idx, 0, st.length - 1);
   if (idx === ui.cur && !ui.overview && !edge) return;
   const token = ++ui.navToken;
-  cancelPulses(); closeTree(false);
+  cancelPulses(); closeTree(false); ui.revealing = new Set();
   const fromIdx = ui.cur;
   const fromIds = st[ui.cur] || [], toIds = st[idx], targets = toIds.map(byId).filter(Boolean);
   ui.overview = false;
@@ -2014,6 +2019,13 @@ async function goTo(idx, { edge = null } = {}) {
     vias = doc.edges.filter(e => src.includes(e.from) && toIds.includes(e.to)).map(e => ({ e, rev: false }));
     if (!vias.length) vias = doc.edges.filter(e => toIds.includes(e.from) && fromIds.includes(e.to)).map(e => ({ e, rev: true }));
   }
+  // blocks still hidden below a tree block: their connector is drawn in from the parent first
+  const hidBefore = treeHiddenSet(), reveal = toIds.filter(id => hidBefore.has(id));
+  if (reveal.length && ui.mode === 'present') {
+    const have = new Set(vias.map(v => v.e.id));
+    doc.edges.filter(e => reveal.includes(e.to) && !hidBefore.has(e.from) && !have.has(e.id)).forEach(e => vias.push({ e, rev: false }));
+  }
+  ui.revealing = new Set(reveal);
   ui.cur = idx; ui.arriving = new Set(vias.length ? toIds : []);
   toIds.forEach(id => ui.visited.add(id));
   applyStates(); renderHeader(); renderPresentUi(); saveUi();
@@ -2025,21 +2037,14 @@ async function goTo(idx, { edge = null } = {}) {
     await Promise.all(vias.map(v => runPulse(v.e, v.rev, dur)));
   }
   if (token !== ui.navToken) return;
-  ui.arriving = new Set(); applyStates();
+  ui.arriving = new Set(); ui.revealing = new Set(); applyStates();
   toIds.forEach(id => {
     const el = blockEls.get(id);
     if (el) { el.classList.remove('arrive'); void el.offsetWidth; el.classList.add('arrive'); setTimeout(() => el.classList.remove('arrive'), 1000 * sp); }
   });
   const openPanelNow = () => { if (token === ui.navToken && ui.mode === 'present' && !ui.overview) { openPanel(panelBlocks(), true); ui.panelOpen = true; renderPresentUi(); } };
   // a "tree" block expands into its branches when reached moving forward (or by a jump / branch choice)
-  const hit = ui.mode === 'present' && (idx > fromIdx || edge || tree.jumped) ? treeFor(toIds) : null;
-  tree.jumped = false;
-  if (hit) {
-    setTimeout(() => {
-      if (token !== ui.navToken || ui.mode !== 'present' || ui.overview) return;
-      openTree(hit.root, { focus: hit.focus, from: blockEls.get(hit.focus), onClose: willPanel ? openPanelNow : null });
-    }, 420 * sp);
-  } else if (willPanel && ui.mode === 'present') setTimeout(openPanelNow, 120 * sp);
+  if (willPanel && ui.mode === 'present') setTimeout(openPanelNow, 120 * sp);
   renderPresentUi();
 }
 const next = () => (ui.cur >= stageCount() - 1 && doc.ending.enabled) ? showEnding() : goTo(ui.cur + 1);
@@ -2110,9 +2115,9 @@ function renderPresentUi() {
   $('#dkFollow').classList.toggle('on', !!doc.settings.follow);
   $('#dkFollow').title = 'Camera auto-follow: ' + (doc.settings.follow ? 'on' : 'off');
   // branch choices: connectors leaving the active stage, grouped by the stage they lead to
-  const groups = new Map();
+  const groups = new Map(), hid = treeHiddenSet();
   doc.edges.forEach(e => {
-    if (!act.includes(e.from) || !sm.has(e.to) || sm.get(e.to) === ui.cur) return;
+    if (!act.includes(e.from) || !sm.has(e.to) || sm.get(e.to) === ui.cur || hid.has(e.to)) return;
     const si = sm.get(e.to);
     if (!groups.has(si)) groups.set(si, { edge: e, label: '', targets: [] });
     const g = groups.get(si);
@@ -2158,23 +2163,25 @@ function treeOf(rootId, depth) {
   return root;
 }
 const treeDepthOf = b => clamp(+b.treeDepth || 3, 1, 8);
-const findNode = (n, id) => n.id === id ? n : n.kids.reduce((f, k) => f || findNode(k, id), null);
 /**
- * Which tree to show on arriving at `ids`: a tree block itself, or a reached tree whose
- * branch below one of these blocks has not been revealed yet.
+ * ON-CANVAS REVEAL. In Present (not the opening flow overview), the blocks below a block with
+ * `tree` on stay hidden until the journey reaches them; arriving at one draws its connector in
+ * from the parent with a pulse, then the block fades in.
  */
-function treeFor(ids) {
-  for (const id of ids) { const b = byId(id); if (b && b.tree) return { root: id, focus: id }; }
-  for (const rb of doc.blocks) {
-    if (!rb.tree || !ui.visited.has(rb.id)) continue;
-    const full = treeOf(rb.id, treeDepthOf(rb)), shown = tree.shown.get(rb.id) || new Set();
-    for (const id of ids) {
-      const n = findNode(full, id);
-      if (n && n.d > 0 && n.kids.some(k => !shown.has(k.id))) return { root: rb.id, focus: id };
-    }
-  }
-  return null;
+ui.revealing = new Set();
+function treeHiddenSet() {
+  const out = new Set();
+  if (ui.mode !== 'present' || ui.showcase) return out;
+  const sm = stageMap();
+  const reached = id => ui.visited.has(id) || (sm.has(id) && sm.get(id) <= ui.cur);
+  doc.blocks.forEach(rb => {
+    if (!rb.tree) return;
+    (function walk(n) { n.kids.forEach(k => { if (!reached(k.id)) out.add(k.id); walk(k); }); })(treeOf(rb.id, treeDepthOf(rb)));
+  });
+  ui.revealing.forEach(id => out.add(id));
+  return out;
 }
+const findNode = (n, id) => n.id === id ? n : n.kids.reduce((f, k) => f || findNode(k, id), null);
 /**
  * Open the tree of `rootId`. In Present, a block's branches show only once that block has been
  * reached; `focus` is the block just reached (its new branches grow in with a pulse on each
@@ -2280,7 +2287,7 @@ function treeJump(id) {
   const i = stageOf(id);
   if (i < 0) return toast('That block is not in the presentation sequence');
   closeTree(false);
-  if (ui.mode === 'present') { tree.jumped = true; goTo(i); } else select('block', id);
+  if (ui.mode === 'present') goTo(i); else select('block', id);
 }
 $('#treeOv').addEventListener('click', e => {
   if (e.target.closest('[data-act="tree-close"]')) return closeTree();
@@ -2646,7 +2653,7 @@ function enterShowcase() {
   camTo(t, 1500 * sp);
   applyStates(); renderHeader(); renderPresentUi();
 }
-function exitShowcase() { ui.showcase = false; document.body.classList.remove('showcase'); }
+function exitShowcase() { ui.showcase = false; document.body.classList.remove('showcase'); if (blockEls.size) applyStates(); }
 /** From the overview into the journey (step 1, or the block that was clicked). */
 function beginJourney(stageIdx = 0) {
   if (!ui.showcase) return;
@@ -2655,8 +2662,6 @@ function beginJourney(stageIdx = 0) {
   ui.cur = clamp(stageIdx, 0, Math.max(0, stageCount() - 1)); ui.arriving = new Set();
   resetReached(); activeIds().forEach(id => ui.visited.add(id));
   applyStates(); renderHeader(); renderPresentUi(); wake(); saveUi();
-  const first = treeFor(activeIds());
-  if (first) setTimeout(() => { if (!ui.showcase && ui.mode === 'present' && !tree.open) openTree(first.root, { focus: first.focus, from: blockEls.get(first.focus) }); }, 1500 * sp);
   const ps = panelBlocks();
   camTo(focusTarget(activeIds().map(byId).filter(Boolean), ps.length > 0), 1400 * sp);
   if (ps.length) setTimeout(() => { if (!ui.showcase && ui.view === 'journey' && ui.mode === 'present' && !ui.panelOpen) { openPanel(ps, true); ui.panelOpen = true; renderPresentUi(); } }, 900 * sp);
@@ -3111,11 +3116,11 @@ function blockInspector(b) {
       <input type="color" class="inp" data-b="accent" value="${esc(/^#[0-9a-f]{6}$/i.test(b.accent) ? b.accent : RED)}" title="Custom colour"></div>
   </div>
   <div class="sec">
-    <div class="sw-row" data-act="toggle-tree"><span class="grow">Expand as a tree when reached<small>On arrival this step opens into a root-style map of the steps it leads to; click any branch to jump there</small></span>${sw(!!b.tree, 'toggle-tree')}</div>
-    ${b.tree ? `<div class="field" style="margin-top:8px"><span class="flabel">Tree depth <span style="color:var(--text-4)">· levels of connections shown</span></span>
+    <div class="sw-row" data-act="toggle-tree"><span class="grow">Reveal branches one by one<small>The steps this one leads to stay hidden on the canvas; each appears as the presentation moves forward, its connector drawn in from this step</small></span>${sw(!!b.tree, 'toggle-tree')}</div>
+    ${b.tree ? `<div class="field" style="margin-top:8px"><span class="flabel">Levels revealed <span style="color:var(--text-4)">· how far below this step blocks stay hidden</span></span>
       <div class="row"><div class="seg sm">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="${(b.treeDepth || 3) === n ? 'on' : ''}" data-act="tree-depth" data-v="${n}">${n}</button>`).join('')}</div><span class="sp" style="flex:1"></span>
       <button class="btn xs" data-act="tree-preview">${icon('tree', 13)}Preview</button></div></div>
-    <p class="hint">Branches follow this step's outgoing arrows. In Present, a step's own branches stay hidden until that step is reached; Preview shows the whole tree.</p>` : ''}
+    <p class="hint">Branches follow this step's outgoing arrows. In Present, the step's detail shows first; each Next then reveals the next branch. Preview shows them all as a tree.</p>` : ''}
   </div>
   <div class="sec">
     <div class="sw-row" data-act="toggle-panel"><span class="grow">Show detail panel<small>Slides in from the left when this step is active</small></span>${sw(b.panel, 'toggle-panel')}</div>
