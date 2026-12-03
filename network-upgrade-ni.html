@@ -2084,7 +2084,7 @@ async function goTo(idx, { edge = null } = {}) {
   toIds.forEach(id => ui.visited.add(id));
   applyStates(); renderHeader(); renderPresentUi(); saveUi();
   const sp = speed();
-  if (doc.settings.follow) camTo(focusTarget(targets, willPanel), 950 * sp);
+  if (followOn()) camTo(focusTarget(targets, willPanel), 950 * sp);
   if (vias.length) {
     const durOf = e => { const g = edgeGeom(e); return clamp((g ? Math.hypot(g.end.x - g.p0.x, g.end.y - g.p0.y) : 300) * 1.5, 520, 1050); };
     const dur = Math.max(...vias.map(v => durOf(v.e))) * sp;   // all tracks arrive together
@@ -2128,7 +2128,7 @@ function togglePanel(force) {
   const open = force !== undefined ? force : !ui.panelOpen;
   if (open && ps.length) { ui.overview = false; openPanel(ps, true); ui.panelOpen = true; }
   else { closePanelEl(); ui.panelOpen = false; }
-  if (doc.settings.follow && bs.length) camTo(focusTarget(bs, ui.panelOpen), 750 * speed());
+  if (followOn() && bs.length) camTo(focusTarget(bs, ui.panelOpen), 750 * speed());
   renderPresentUi();
 }
 /** Go fullscreen as part of the same click / key press (browsers only allow it from a user gesture). */
@@ -2166,8 +2166,8 @@ function renderPresentUi() {
   $('#dkDetails').style.display = panelBlocks().length ? '' : 'none';
   $('#dkDetails').classList.toggle('on', ui.panelOpen);
   $('#dkOverview').classList.toggle('on', ui.overview);
-  $('#dkFollow').classList.toggle('on', !!doc.settings.follow);
-  $('#dkFollow').title = 'Camera auto-follow: ' + (doc.settings.follow ? 'on' : 'off');
+  $('#dkFollow').classList.toggle('on', followOn());
+  $('#dkFollow').title = 'Camera auto-follow: ' + (followOn() ? 'on' : 'off');
   // branch choices: connectors leaving the active stage, grouped by the stage they lead to
   const groups = new Map(), hid = treeHiddenSet();
   doc.edges.forEach(e => {
@@ -2390,7 +2390,7 @@ $('#dock').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   ({
     prev, next, overview: toggleOverview, details: () => togglePanel(), fullscreen: toggleFullscreen, landing: () => showLanding(),
-    follow: () => { doc.settings.follow = !doc.settings.follow; History.commit('follow'); renderPresentUi(); toast('Camera auto-follow ' + (doc.settings.follow ? 'on' : 'off')); if (doc.settings.follow) focusActive(); }
+    follow: () => { ui.follow = !followOn(); renderPresentUi(); toast('Camera auto-follow ' + (followOn() ? 'on' : 'off')); if (followOn()) focusActive(); }
   })[b.dataset.act]?.();
 });
 $('#choices').addEventListener('click', e => { const c = e.target.closest('[data-choice]'); if (c) choose(c.dataset.choice); });
@@ -2762,9 +2762,11 @@ function startJourney() {
  * own accent colour (cascading in sequence) with live, coloured connectors. → / Enter / the
  * "Present journey" button then zooms into step 1 exactly like the normal journey.
  */
+/** Camera auto-follow is a per-viewer switch: on by default, back on whenever the flow overview starts. */
+const followOn = () => ui.follow !== false;
 function enterShowcase() {
   const sp = speed(), sm = stageMap(), n = stageCount();
-  ui.showcase = true; ui.overview = false;
+  ui.showcase = true; ui.overview = false; ui.follow = true;
   if (ui.panelOpen) { closePanelEl(); ui.panelOpen = false; }
   for (const [id, el] of blockEls) el.style.setProperty('--ord', sm.has(id) ? sm.get(id) : n);
   renderEdges();
@@ -3378,7 +3380,6 @@ function settingsInspector() {
       ${s.logo ? `<button class="btn xs icon ghost danger" data-act="logo-rm" title="Remove logo">${icon('trash', 13)}</button>` : ''}</div>
       <p class="hint" style="margin-top:8px">PNG or SVG. Stored inside the flow data, so it works offline and travels with Export.</p></div>
     <div class="field"><span class="flabel">Animation speed</span><div class="seg full">${['slow', 'normal', 'fast'].map(v => `<button class="${s.speed === v ? 'on' : ''}" data-act="speed" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>
-    ${row('follow', 'Camera auto-follow', 'Pan and zoom to the active step')}
     ${row('showNumbers', 'Show step numbers')}
     ${row('showProgress', 'Show progress bar')}
     ${row('snap', 'Snap to grid', 'Hold Alt while dragging to place freely')}
